@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --bg: #f3f5f4;
+  --card: #ffffff;
+  --sunken: #edf1ef;
+  --ink: #12201b;
+  --muted: #56655f;
+  --line: #dfe6e3;
+  --brand: #0b6e4f;
+  --brand-ink: #0b6e4f;
+  --brand-soft: #dcefe6;
+  --on-brand: #ffffff;
+  --danger: #b3312f;
+  --danger-soft: #fbe6e4;
+  --warn: #8a5300;
+  --warn-soft: #fdf0d8;
+  /* Warna metrik: satu warna per metrik di seluruh aplikasi. */
+  --c-weight: #0a8f66;
+  --c-kcal: #e8692a;
+  --c-protein: #5b5bd6;
+  --c-water: #3f7be0;
+  /* Urutan kategorikal tervalidasi (CVD) untuk lingkar tubuh. */
+  --c-1: #0a8f66;
+  --c-2: #d99a00;
+  --c-3: #c4488f;
+  --c-4: #5b5bd6;
+  --c-5: #e8692a;
+  /* Skala konsistensi 0–4. */
+  --h-0: #e4eae7;
+  --h-1: #b9dfce;
+  --h-2: #7fc4a6;
+  --h-3: #27805e;
+  --h-4: #07523a;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b110f;
+  --card: #141c19;
+  --sunken: #1b2521;
+  --ink: #e9f0ed;
+  --muted: #9aaaa3;
+  --line: #26332e;
+  --brand: #167a59;
+  --brand-ink: #58cfa4;
+  --brand-soft: #17332a;
+  --on-brand: #ffffff;
+  --danger: #ff9b95;
+  --danger-soft: #3a1c1b;
+  --warn: #f2c06b;
+  --warn-soft: #35280f;
+  --c-weight: #1fa87b;
+  --c-kcal: #e06a26;
+  --c-protein: #7d7bec;
+  --c-water: #4a8df0;
+  --c-1: #1fa87b;
+  --c-2: #c98d08;
+  --c-3: #d8568f;
+  --c-4: #7d7bec;
+  --c-5: #e06a26;
+  --h-0: #212c28;
+  --h-1: #1c4a3a;
+  --h-2: #1f6f54;
+  --h-3: #2b9c75;
+  --h-4: #58cfa4;
+}
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 2px;
+  }
+  /* 16px mencegah iOS memperbesar layar saat mengetik. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  input[type="number"] {
+    appearance: textfield;
+  }
+  dialog::backdrop {
+    background: rgb(6 14 11 / 0.55);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+dialog[open] {
+  animation: sheet-in 0.18s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
