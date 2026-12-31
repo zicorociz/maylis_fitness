@@ -1,5 +1,7 @@
-import { Timer, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
+import * as m from "motion/react-m";
+import { DUR, EASE_OUT } from "@/lib/motion";
 import { IconButton } from "./ui";
 
 function beep() {
@@ -31,6 +33,7 @@ export function RestTimer({
   onExtend: () => void;
 }) {
   const [now, setNow] = useState(Date.now);
+  const [startedAt] = useState(Date.now);
   const left = Math.max(0, Math.ceil((endsAt - now) / 1000));
   const finished = left === 0;
   useEffect(() => {
@@ -46,12 +49,37 @@ export function RestTimer({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [finished]);
   return (
-    <div
+    <m.div
       role="timer"
-      className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-ink py-2 pr-2 pl-4 text-bg shadow-xl lg:bottom-6 lg:left-64"
+      initial={{ opacity: 0, y: 40, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: DUR.base, ease: EASE_OUT }}
+      className="fixed inset-x-4 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-3 rounded-3xl bg-ink py-2.5 pr-2 pl-3 text-bg shadow-e2 lg:bottom-6 lg:left-64"
     >
-      <Timer className="size-5" aria-hidden />
-      <p className="flex-1 font-bold tabular-nums">
+      <svg viewBox="0 0 44 44" className="size-11 -rotate-90" aria-hidden>
+        <circle
+          cx="22"
+          cy="22"
+          r="18"
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity=".2"
+          strokeWidth="5"
+        />
+        <circle
+          cx="22"
+          cy="22"
+          r="18"
+          fill="none"
+          stroke="var(--padi)"
+          strokeWidth="5"
+          strokeLinecap="round"
+          pathLength={100}
+          strokeDasharray={`${Math.min(100, ((endsAt - now) / Math.max(1, endsAt - startedAt)) * 100)} 200`}
+          className="transition-[stroke-dasharray] duration-300 ease-linear"
+        />
+      </svg>
+      <p className="flex-1 text-lg font-extrabold tabular-nums">
         {finished
           ? "Istirahat selesai"
           : `Istirahat ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
@@ -64,6 +92,6 @@ export function RestTimer({
       <IconButton label="Tutup timer" onClick={onClose} className="text-bg! hover:bg-transparent!">
         <X className="size-5" />
       </IconButton>
-    </div>
+    </m.div>
   );
 }

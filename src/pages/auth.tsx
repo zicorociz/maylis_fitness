@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { TerraceScene } from "@/components/art/terrace-scene";
+import { StaggerItem, Stagger } from "@/components/motion";
 import { Logo } from "@/components/shell";
 import { Button, Field, FormError } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -32,11 +34,32 @@ function Frame({
   children: React.ReactNode;
 }) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
-      <Logo className="mb-10" />
-      <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
-      <p className="mt-2 mb-7 text-muted">{body}</p>
-      {children}
+    <main className="grid min-h-dvh bg-card lg:grid-cols-[minmax(0,1.25fr)_minmax(420px,1fr)]">
+      {/* Pejalan menempuh 90 hari dan sawah menguning di belakangnya: isi aplikasi dalam satu gambar. */}
+      <TerraceScene
+        day={90}
+        from={1}
+        duration={13}
+        layout="tall"
+        lift={28}
+        className="h-[44dvh] min-h-80 lg:h-auto"
+      >
+        <div className="scene-text relative p-5 pt-[max(1.25rem,env(safe-area-inset-top))] lg:p-10">
+          <Logo />
+          <p className="mt-5 hidden max-w-[11ch] text-6xl leading-[1.02] font-extrabold tracking-tighter text-balance lg:block">
+            Perjalanan tubuh 90 hari
+          </p>
+        </div>
+      </TerraceScene>
+      <div className="relative z-10 -mt-8 flex flex-col rounded-t-[32px] bg-card px-5 pt-8 pb-10 shadow-e2 lg:mt-0 lg:justify-center lg:rounded-none lg:px-14">
+        <Stagger className="mx-auto w-full max-w-md">
+          <StaggerItem>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+            <p className="mt-2 mb-7 text-muted">{body}</p>
+          </StaggerItem>
+          <StaggerItem>{children}</StaggerItem>
+        </Stagger>
+      </div>
     </main>
   );
 }

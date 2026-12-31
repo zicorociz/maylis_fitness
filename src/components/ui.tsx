@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Loader2, Minus, Plus, TriangleAlert, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Minus, Plus, X } from "lucide-react";
 import {
   useEffect,
   useId,
@@ -9,17 +9,21 @@ import {
   type ReactNode,
   type SelectHTMLAttributes,
 } from "react";
+import * as m from "motion/react-m";
 import { addDays, formatLong, relativeDay, type ISODate } from "@/lib/dates";
 import { friendlyError } from "@/lib/errors";
 import { clamp, dec, parseNumber } from "@/lib/format";
+import { DUR, EASE_OUT } from "@/lib/motion";
+import { EmptyArt, type EmptyKind } from "./art/empty-art";
 
 export const cx = (...parts: (string | false | null | undefined)[]) =>
   parts.filter(Boolean).join(" ");
 
 const BUTTON = {
-  primary: "bg-brand text-on-brand hover:brightness-110",
+  primary:
+    "bg-linear-to-b from-[color-mix(in_oklab,var(--brand),var(--brand-lit)_55%)] to-brand text-on-brand shadow-brand hover:brightness-110",
   soft: "bg-brand-soft text-brand-ink hover:brightness-95 dark:hover:brightness-125",
-  outline: "border bg-card text-ink hover:bg-sunken",
+  outline: "border bg-card text-ink shadow-e1 hover:border-brand-ink/40 hover:text-brand-ink",
   ghost: "text-muted hover:bg-sunken hover:text-ink",
   danger: "bg-danger-soft text-danger hover:brightness-95 dark:hover:brightness-125",
 };
@@ -43,7 +47,7 @@ export function Button({
       type={type}
       disabled={disabled || busy}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition disabled:opacity-55",
+        "press inline-flex items-center justify-center gap-2 rounded-2xl font-semibold disabled:opacity-55",
         size === "md" ? "min-h-12 px-5 text-[15px]" : "min-h-11 px-3.5 text-sm",
         BUTTON[variant],
         className,
@@ -68,7 +72,7 @@ export function IconButton({
       aria-label={label}
       title={label}
       className={cx(
-        "grid size-11 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-sunken hover:text-ink disabled:opacity-40",
+        "press grid size-11 shrink-0 place-items-center rounded-2xl text-muted hover:bg-sunken hover:text-ink disabled:opacity-40",
         className,
       )}
       {...props}
@@ -78,59 +82,123 @@ export function IconButton({
   );
 }
 
+const CARD = {
+  /** Isi utama: terangkat dari latar. */
+  raised: "rounded-3xl border border-line/70 bg-card p-4 shadow-e1 sm:p-5",
+  /** Yang paling penting di halaman, atau yang menumpang di atas pemandangan. */
+  high: "rounded-[28px] border border-line/50 bg-card p-5 shadow-e2 sm:p-6",
+  /** Daftar panjang dan pendukung: tanpa kotak, hanya judul. */
+  plain: "px-1 pt-3",
+};
+
 export function Card({
   title,
   action,
+  tone = "raised",
+  delay = 0,
   className,
   children,
 }: {
   title?: ReactNode;
   action?: ReactNode;
+  tone?: keyof typeof CARD;
+  delay?: number;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <section className={cx("rounded-2xl border bg-card p-4 sm:p-5", className)}>
+    <m.section
+      className={cx(CARD[tone], className)}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -5% 0px" }}
+      transition={{ duration: DUR.base, ease: EASE_OUT, delay }}
+    >
       {(title || action) && (
         <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
-          <h2 className="font-bold">{title}</h2>
+          <h2 className={tone === "plain" ? "text-lg font-extrabold tracking-tight" : "font-bold"}>
+            {title}
+          </h2>
           {action}
         </div>
       )}
       {children}
-    </section>
+    </m.section>
   );
 }
 
+/**
+ * Kepala halaman. Ilustrasi di kanan melewati tepi bawah, dan isi halaman menumpang di atas
+ * undakan, jadi ada tiga lapis kedalaman: latar, ilustrasi, lalu kartu.
+ */
 export function PageHeader({
   title,
   subtitle,
   action,
   back,
+  tone = "pucuk",
+  art,
 }: {
   title: string;
   subtitle?: ReactNode;
   action?: ReactNode;
   back?: () => void;
+  tone?: "pucuk" | "padi" | "hutan" | "langit";
+  art?: ReactNode;
 }) {
   return (
-    <header className="mb-5 flex items-center gap-2">
-      {back && (
-        <IconButton label="Kembali" onClick={back} className="-ml-3">
-          <ChevronLeft className="size-5" />
-        </IconButton>
+    <header
+      data-tone={tone}
+      className={cx(
+        "page-hero relative isolate -mx-4 -mt-[max(1.25rem,env(safe-area-inset-top))] mb-[-2.25rem] overflow-hidden px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:-mx-6 sm:px-6 lg:mx-0 lg:-mt-2 lg:rounded-[32px] lg:px-7 lg:pt-6",
+        art ? "min-h-58 pb-20 lg:min-h-64" : "pb-16",
       )}
-      <div className="min-w-0 flex-1">
-        <h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
+    >
+      <svg
+        viewBox="0 0 1000 120"
+        preserveAspectRatio="none"
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 -z-10 h-24 w-full"
+      >
+        <path className="hero-band-1" d="M0 58C180 20 330 74 520 50S840 8 1000 34V120H0Z" />
+        <path className="hero-band-2" d="M0 86C160 58 340 104 540 80S850 48 1000 70V120H0Z" />
+      </svg>
+      <div className="flex items-start gap-1">
+        {back && (
+          <IconButton label="Kembali" onClick={back} className="hero-ink -ml-3 hover:bg-white/20!">
+            <ChevronLeft className="size-5" />
+          </IconButton>
+        )}
+        <m.div
+          className={cx("min-w-0 flex-1 pt-1.5", Boolean(art) && "pr-[34%] sm:pr-[38%]")}
+          initial={{ opacity: 0, x: -14 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: DUR.base, ease: EASE_OUT }}
+        >
+          <h1 className="hero-ink text-[1.75rem] leading-[1.1] font-extrabold tracking-tight wrap-break-word sm:text-4xl">
+            {title}
+          </h1>
+          {subtitle && <p className="hero-muted mt-1.5 text-sm sm:text-base">{subtitle}</p>}
+          {art && action && <div className="mt-4 flex">{action}</div>}
+        </m.div>
+        {!art && action}
       </div>
-      {action}
+      {art && (
+        <m.div
+          className="pointer-events-none absolute right-2 bottom-10 -z-[5] sm:right-6"
+          initial={{ opacity: 0, y: 26, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: DUR.slow, ease: EASE_OUT, delay: 0.08 }}
+        >
+          {art}
+        </m.div>
+      )}
     </header>
   );
 }
 
 const CONTROL =
-  "w-full min-h-12 rounded-xl border bg-card px-3.5 text-ink placeholder:text-muted/70 aria-invalid:border-danger";
+  "w-full min-h-12 rounded-2xl border bg-card px-3.5 text-ink shadow-[inset_0_1px_2px_rgb(7_48_34/0.05)] transition-[border-color,box-shadow] duration-200 placeholder:text-muted/70 hover:border-brand-ink/35 focus:border-brand-ink focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--brand-ink)_16%,transparent)] focus:outline-none aria-invalid:border-danger";
 
 export function Field({
   label,
@@ -238,7 +306,7 @@ export function Stepper({
       <label htmlFor={id} className={hideLabel ? "sr-only" : "mb-1.5 block text-sm font-semibold"}>
         {label}
       </label>
-      <div className={cx("flex items-center rounded-xl border bg-card", !compact && "min-h-12")}>
+      <div className={cx("flex items-center rounded-2xl border bg-card", !compact && "min-h-12")}>
         <IconButton label={`Kurangi ${label.toLowerCase()}`} onClick={() => bump(-step)}>
           <Minus className="size-4" />
         </IconButton>
@@ -276,7 +344,7 @@ export function Segmented<T extends string>({
       role="group"
       aria-label={label}
       className={cx(
-        "flex gap-0.5 overflow-x-auto rounded-xl bg-sunken p-1 [scrollbar-width:none]",
+        "flex gap-0.5 overflow-x-auto rounded-2xl bg-sunken p-1 shadow-[inset_0_1px_3px_rgb(7_48_34/0.08)] [scrollbar-width:none]",
         className,
       )}
     >
@@ -287,8 +355,10 @@ export function Segmented<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cx(
-            "min-h-10 flex-1 rounded-lg px-1.5 text-[13px] font-semibold sm:px-3 sm:text-sm whitespace-nowrap transition",
-            o.value === value ? "bg-card text-ink shadow-sm" : "text-muted hover:text-ink",
+            "press min-h-10 flex-1 rounded-xl px-1.5 text-[13px] font-semibold sm:px-3 sm:text-sm whitespace-nowrap",
+            o.value === value
+              ? "bg-card text-ink shadow-e1 dark:bg-[#30423b]"
+              : "text-muted hover:text-ink",
           )}
         >
           {o.label}
@@ -322,8 +392,11 @@ export function Progress({
       style={{ background: `color-mix(in oklab, ${color} 18%, transparent)` }}
     >
       <div
-        className="h-full rounded-full transition-[width] duration-300"
-        style={{ width: `${pct}%`, background: color }}
+        className="progress-fill h-full rounded-full"
+        style={{
+          width: `${pct}%`,
+          background: `linear-gradient(90deg, ${color === "var(--brand)" ? "var(--brand-lit)" : `color-mix(in oklab, ${color}, #fff 22%)`}, ${color})`,
+        }}
       />
     </div>
   );
@@ -359,9 +432,10 @@ export function Sheet({
       onMouseDown={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-3xl border bg-card p-0 text-ink sm:my-auto sm:rounded-3xl"
+      className="mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-[32px] border bg-card p-0 text-ink shadow-e2 sm:my-auto sm:rounded-[32px]"
     >
       <div className="flex max-h-[92dvh] flex-col">
+        <span aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-line sm:hidden" />
         <div className="flex items-center justify-between gap-3 py-3 pr-3 pl-5">
           <h2 id={id} className="text-lg font-bold">
             {title}
@@ -412,7 +486,7 @@ export function Confirm({
 
 export const FormError = ({ error }: { error: unknown }) =>
   error ? (
-    <p role="alert" className="rounded-xl bg-danger-soft px-3.5 py-3 text-sm text-danger">
+    <p role="alert" className="nudge rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger">
       {typeof error === "string" ? error : friendlyError(error)}
     </p>
   ) : null;
@@ -423,7 +497,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry: () => 
       role="alert"
       className="mx-auto flex max-w-sm flex-col items-center gap-3 py-12 text-center"
     >
-      <TriangleAlert className="size-7 text-warn" aria-hidden />
+      <EmptyArt kind="rain" />
       <p>{friendlyError(error).replace(" dan data belum tersimpan", "")}</p>
       <Button variant="outline" size="sm" onClick={onRetry}>
         Coba lagi
@@ -436,14 +510,17 @@ export function Empty({
   title,
   body,
   action,
+  art,
 }: {
   title: string;
   body?: string;
   action?: ReactNode;
+  art?: EmptyKind;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1.5 px-4 py-8 text-center">
-      <p className="font-semibold">{title}</p>
+    <div className="flex flex-col items-center gap-1.5 px-4 py-6 text-center">
+      {art && <EmptyArt kind={art} />}
+      <p className="font-bold">{title}</p>
       {body && <p className="max-w-xs text-sm text-muted">{body}</p>}
       {action && <div className="mt-3">{action}</div>}
     </div>
@@ -453,9 +530,9 @@ export function Empty({
 export function PageSkeleton() {
   return (
     <div role="status" aria-label="Memuat" className="space-y-4">
-      <div className="h-8 w-40 animate-pulse rounded-lg bg-sunken" />
-      <div className="h-44 animate-pulse rounded-2xl bg-sunken" />
-      <div className="h-32 animate-pulse rounded-2xl bg-sunken" />
+      <div className="shimmer h-40 rounded-[32px]" />
+      <div className="shimmer h-44 rounded-3xl" />
+      <div className="shimmer h-32 rounded-3xl" />
     </div>
   );
 }
@@ -476,9 +553,7 @@ export function Loaded<T>({
 }) {
   if (query.data !== undefined) return <>{children(query.data)}</>;
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
-  return (
-    <div role="status" aria-label="Memuat" className="h-28 animate-pulse rounded-2xl bg-sunken" />
-  );
+  return <div role="status" aria-label="Memuat" className="shimmer h-28 rounded-3xl" />;
 }
 
 export function DateNav({
@@ -492,14 +567,14 @@ export function DateNav({
 }) {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div className="mb-4 flex items-center justify-between rounded-2xl border bg-card p-1">
+    <div className="relative z-10 mb-4 flex lg:mx-7 items-center justify-between rounded-full border border-line/60 bg-glass p-1 shadow-e1 backdrop-blur-lg">
       <IconButton label="Hari sebelumnya" onClick={() => onChange(addDays(date, -1))}>
         <ChevronLeft className="size-5" />
       </IconButton>
       <div className="relative flex flex-1">
         <button
           type="button"
-          className="min-h-11 flex-1 rounded-xl text-center leading-tight hover:bg-sunken"
+          className="min-h-11 flex-1 rounded-full text-center leading-tight hover:bg-sunken"
           onClick={() => input.current?.showPicker?.()}
           aria-label={`Pilih tanggal, sekarang ${formatLong(date)}`}
         >

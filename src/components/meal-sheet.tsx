@@ -7,6 +7,7 @@ import { dec, num, parseNumber } from "@/lib/format";
 import { readForm, zNumber, zOptionalNumber, type FormErrors } from "@/lib/forms";
 import type { MealType } from "@/lib/habits";
 import { supabase } from "@/lib/supabase";
+import { FoodIcon } from "./art/food-icon";
 import { FoodForm } from "./food-form";
 import { Button, Empty, Field, FormError, Loaded, Segmented, Select, Sheet, Stepper } from "./ui";
 
@@ -121,13 +122,16 @@ function EntryForm({
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <div className="rounded-2xl bg-sunken p-4">
-        <p className="font-bold">{draft.food_name}</p>
-        <p className="text-sm text-muted">{draft.serving_label}</p>
-        <p className="mt-2 text-xl font-extrabold" aria-live="polite">
-          ≈ {num(q * (parseNumber(kcal) ?? 0))} kkal · {dec(q * (parseNumber(protein) ?? 0))} g
-          protein
-        </p>
+      <div className="stage flex items-center gap-4 rounded-3xl p-4">
+        <FoodIcon name={draft.food_name} className="size-20 rounded-3xl shadow-e1" />
+        <div className="min-w-0">
+          <p className="font-bold">{draft.food_name}</p>
+          <p className="text-sm text-muted">{draft.serving_label}</p>
+          <p className="mt-2 text-xl font-extrabold" aria-live="polite">
+            ≈ {num(q * (parseNumber(kcal) ?? 0))} kkal · {dec(q * (parseNumber(protein) ?? 0))} g
+            protein
+          </p>
+        </div>
       </div>
       <Stepper
         label="Jumlah porsi"
@@ -271,12 +275,15 @@ function Picker({
                   <button
                     type="button"
                     onClick={() => onPick(fromMeal(m))}
-                    className="w-full py-3 text-left"
+                    className="press flex w-full items-center gap-3 rounded-2xl py-2.5 text-left hover:bg-sunken/70"
                   >
-                    <span className="block font-semibold">{m.food_name}</span>
-                    <span className="block text-sm text-muted">
-                      {dec(m.quantity)} × {m.serving_label} · {num(m.kcal)} kkal ·{" "}
-                      {dec(m.protein_g)} g
+                    <FoodIcon name={m.food_name} />
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{m.food_name}</span>
+                      <span className="block text-sm text-muted">
+                        {dec(m.quantity)} × {m.serving_label} · {num(m.kcal)} kkal ·{" "}
+                        {dec(m.protein_g)} g
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -301,11 +308,14 @@ function Picker({
                     <button
                       type="button"
                       onClick={() => onPick(fromFood(f))}
-                      className="min-w-0 flex-1 py-3 text-left"
+                      className="press flex min-w-0 flex-1 items-center gap-3 rounded-2xl py-2.5 text-left hover:bg-sunken/70"
                     >
-                      <span className="block font-semibold">{f.name}</span>
-                      <span className="block text-sm text-muted">
-                        {f.serving_label} · {num(f.kcal)} kkal · {dec(f.protein_g)} g
+                      <FoodIcon name={f.name} category={f.category} />
+                      <span className="min-w-0">
+                        <span className="block font-semibold">{f.name}</span>
+                        <span className="block text-sm text-muted">
+                          {f.serving_label} · {num(f.kcal)} kkal · {dec(f.protein_g)} g
+                        </span>
                       </span>
                     </button>
                     <button
@@ -318,7 +328,9 @@ function Picker({
                       className="grid size-11 shrink-0 place-items-center text-muted"
                     >
                       <Star
-                        className={f.is_favorite ? "size-5 fill-current text-warn" : "size-5"}
+                        className={
+                          f.is_favorite ? "check-pop size-5 fill-current text-padi" : "size-5"
+                        }
                         aria-hidden
                       />
                     </button>
@@ -327,6 +339,7 @@ function Picker({
               </ul>
             ) : (
               <Empty
+                art={search ? "search" : "star"}
                 title={search ? "Makanan tidak ditemukan" : "Belum ada favorit"}
                 body={
                   search

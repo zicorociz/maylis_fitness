@@ -3,7 +3,7 @@
 Aplikasi web pribadi untuk memantau berat badan, makan, latihan tanpa alat, dan kebiasaan sehat selama 90 hari.
 Satu akun, data privat, mobile-first, dengan mode gelap.
 
-React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · Recharts · Supabase (Auth, PostgreSQL, Storage)
+React 19 · TypeScript · Vite · Tailwind CSS 4 · Motion · TanStack Query · Recharts · Supabase (Auth, PostgreSQL, Storage)
 
 ## Fitur
 
@@ -53,6 +53,11 @@ Jika Supabase memakai domain kustom, tambahkan domain itu ke `connect-src` di `v
 - Foto ada di bucket privat dan diunduh dengan sesi pengguna, bukan lewat URL yang bisa dibagikan. Foto diperkecil dan
   metadata EXIF (termasuk lokasi) dibuang di perangkat sebelum diunggah.
 - Hanya kunci publik yang dipakai di browser. Jangan pernah menaruh `service_role` di variabel `VITE_*`.
+
+## Tampilan dan gerak
+
+Semua ilustrasi adalah SVG buatan sendiri di `src/components/art/`, tanpa berkas gambar dan tanpa permintaan ke situs lain.
+Durasi, easing, dan aturan geraknya ada di [docs/motion.md](docs/motion.md); nilainya di `src/lib/motion.ts` dan `src/styles.css`.
 
 ## Aturan perhitungan
 

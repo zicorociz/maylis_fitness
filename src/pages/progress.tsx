@@ -1,9 +1,12 @@
 import { Camera, FileText, Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
+import { BodyMap, PoseGuide } from "@/components/art/body";
+import { GrowthPlant } from "@/components/art/growth";
 import { AdviceCard } from "@/components/advice-card";
 import { Chart } from "@/components/lazy-chart";
 import { MEASURES, MeasurementSheet, WeightSheet, zPastDate } from "@/components/log-sheets";
+import { CountUp, Stagger, StaggerItem } from "@/components/motion";
 import {
   Button,
   Card,
@@ -27,7 +30,7 @@ import {
   type Photo,
   type Weight,
 } from "@/lib/api";
-import { MILESTONES, milestoneRecord } from "@/lib/body";
+import { MILESTONES, milestoneRecord, weightProgress } from "@/lib/body";
 import { formatFull, formatShort, todayISO } from "@/lib/dates";
 import { friendlyError } from "@/lib/errors";
 import { dec, kg, signed } from "@/lib/format";
@@ -101,31 +104,52 @@ function MilestoneTable({
 }
 
 function WeightTab() {
-  const { weights, profile } = useJourney();
+  const { weights, profile, latestWeight } = useJourney();
+  const w = weightProgress(latestWeight, profile);
   const [open, setOpen] = useState(false);
   const [entry, setEntry] = useState<Weight | null>(null);
   const [all, setAll] = useState(false);
   const recent = [...weights].reverse();
   return (
     <div className="space-y-4">
-      <Card
-        title="Perubahan berat badan"
-        action={
-          <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus className="size-4" aria-hidden /> Catat
-          </Button>
-        }
-      >
-        <Chart
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+        <Card tone="high" className="growth-card relative overflow-hidden">
+          <p className="text-5xl font-extrabold tracking-tighter tabular-nums">
+            <CountUp value={latestWeight} format={kg} />
+            <span className="ml-1.5 text-lg font-bold tracking-normal text-muted">kg</span>
+          </p>
+          <p className="mt-1 text-sm text-muted">
+            {w.next
+              ? `${kg(w.remaining)} kg lagi ke ${w.next.label.toLowerCase()}`
+              : "Semua target tercapai"}
+          </p>
+          <GrowthPlant
+            start={profile.start_weight_kg}
+            current={latestWeight}
+            targets={[profile.target_1_kg, profile.target_2_kg, profile.target_long_kg]}
+            className="mx-auto mt-2 h-60 w-full"
+          />
+        </Card>
+        <Card
           title="Perubahan berat badan"
-          type="line"
-          unit="kg"
-          format={kg}
-          rows={weights.map((w) => ({ date: w.log_date, weight: w.weight_kg }))}
-          series={[{ key: "weight", label: "Berat", color: "var(--c-weight)" }]}
-          empty="Catat berat badan pertama Anda."
-        />
-      </Card>
+          delay={0.08}
+          action={
+            <Button size="sm" onClick={() => setOpen(true)}>
+              <Plus className="size-4" aria-hidden /> Catat
+            </Button>
+          }
+        >
+          <Chart
+            title="Perubahan berat badan"
+            type="line"
+            unit="kg"
+            format={kg}
+            rows={weights.map((w) => ({ date: w.log_date, weight: w.weight_kg }))}
+            series={[{ key: "weight", label: "Berat", color: "var(--c-weight)" }]}
+            empty="Catat berat badan pertama Anda."
+          />
+        </Card>
+      </div>
       <AdviceCard />
       <Card title="Perbandingan">
         <MilestoneTable
@@ -143,7 +167,7 @@ function WeightTab() {
           Dalam kg, dari catatan terdekat (maksimal selisih 5 hari).
         </p>
       </Card>
-      <Card title="Riwayat">
+      <Card tone="plain" title="Riwayat">
         {recent.length ? (
           <>
             <ul className="divide-y">
@@ -183,7 +207,7 @@ function WeightTab() {
             )}
           </>
         ) : (
-          <Empty title="Belum ada catatan" />
+          <Empty art="chart" title="Belum ada catatan" />
         )}
       </Card>
       <WeightSheet
@@ -225,14 +249,29 @@ function SizeTab() {
               options={MEASURES.map((m) => ({ value: m.key, label: m.label }))}
               className="mb-4"
             />
-            <Chart
-              title={`Lingkar ${info.label.toLowerCase()}`}
-              type="line"
-              unit="cm"
-              rows={rows.map((r) => ({ date: r.log_date, value: r[part] }))}
-              series={[{ key: "value", label: info.label, color: info.color }]}
-              empty={`Catat lingkar ${info.label.toLowerCase()} untuk melihat perubahannya.`}
-            />
+            <div className="grid items-center gap-5 md:grid-cols-[240px_minmax(0,1fr)]">
+              <div className="stage flex items-center gap-2 rounded-3xl p-4 md:flex-col">
+                <BodyMap
+                  part={part}
+                  color={info.color}
+                  className="h-48 w-36 shrink-0 md:h-60 md:w-full"
+                />
+                <p className="text-sm font-medium md:text-center" aria-live="polite">
+                  <strong className="block text-base">{info.label}</strong>
+                  {info.tip}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <Chart
+                  title={`Lingkar ${info.label.toLowerCase()}`}
+                  type="line"
+                  unit="cm"
+                  rows={rows.map((r) => ({ date: r.log_date, value: r[part] }))}
+                  series={[{ key: "value", label: info.label, color: info.color }]}
+                  empty={`Catat lingkar ${info.label.toLowerCase()} untuk melihat perubahannya.`}
+                />
+              </div>
+            </div>
           </Card>
           <Card title="Perbandingan">
             <MilestoneTable
@@ -253,7 +292,7 @@ function SizeTab() {
               Dalam cm, dari catatan terdekat (maksimal selisih 5 hari).
             </p>
           </Card>
-          <Card title="Riwayat">
+          <Card tone="plain" title="Riwayat">
             {rows.length ? (
               <ul className="divide-y">
                 {[...rows].reverse().map((r) => (
@@ -280,6 +319,7 @@ function SizeTab() {
               </ul>
             ) : (
               <Empty
+                art="tape"
                 title="Belum ada ukuran"
                 body="Ukur di hari-hari awal supaya ada pembanding nanti."
               />
@@ -326,7 +366,7 @@ function PhotoImage({ photo, className }: { photo: Photo; className?: string }) 
       className={`${className} object-cover`}
     />
   ) : (
-    <div className={`${className} animate-pulse`} role="status" aria-label="Memuat foto" />
+    <div className={`${className} shimmer`} role="status" aria-label="Memuat foto" />
   );
 }
 
@@ -376,7 +416,7 @@ function PhotoTab() {
                 </Button>
               }
             >
-              <p className="mb-4 flex gap-2 text-sm text-muted">
+              <p className="mb-4 flex gap-2 text-sm text-muted sm:max-w-[60ch]">
                 <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
                 Opsional dan privat. Foto hanya bisa dibuka dari akun Anda, dan data lokasinya
                 dihapus sebelum diunggah.
@@ -388,43 +428,46 @@ function PhotoTab() {
                 options={Object.entries(POSES).map(([value, label]) => ({ value, label }))}
                 className="mb-4"
               />
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <Stagger className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 {MILESTONES.map((d) => {
                   const photo = milestoneRecord(ofPose, profile.start_date, d);
                   return (
-                    <figure key={d}>
-                      {photo ? (
-                        <PhotoImage
-                          photo={photo}
-                          className="aspect-[3/4] w-full rounded-xl bg-sunken"
-                        />
-                      ) : (
-                        <div className="grid aspect-[3/4] place-items-center rounded-xl border border-dashed px-3 text-center text-sm text-muted">
-                          {dateOfDay(profile.start_date, d) > today
-                            ? `Mulai ${formatShort(dateOfDay(profile.start_date, d))}`
-                            : "Belum ada foto"}
-                        </div>
-                      )}
-                      <figcaption className="mt-1.5 text-sm font-semibold">
-                        Hari {d}
-                        {photo && (
-                          <span className="font-normal text-muted">
-                            {" "}
-                            · {formatShort(photo.log_date)}
-                          </span>
+                    <StaggerItem key={d}>
+                      <figure>
+                        {photo ? (
+                          <PhotoImage
+                            photo={photo}
+                            className="aspect-[3/4] w-full rounded-3xl bg-sunken shadow-e1"
+                          />
+                        ) : (
+                          <div className="stage flex aspect-[3/4] flex-col items-center justify-end gap-3 overflow-hidden rounded-3xl p-3 text-center text-sm font-medium text-muted">
+                            <PoseGuide pose={pose} className="h-[72%] text-brand/25" />
+                            {dateOfDay(profile.start_date, d) > today
+                              ? `Mulai ${formatShort(dateOfDay(profile.start_date, d))}`
+                              : "Belum ada foto"}
+                          </div>
                         )}
-                      </figcaption>
-                    </figure>
+                        <figcaption className="mt-1.5 text-sm font-semibold">
+                          Hari {d}
+                          {photo && (
+                            <span className="font-normal text-muted">
+                              {" "}
+                              · {formatShort(photo.log_date)}
+                            </span>
+                          )}
+                        </figcaption>
+                      </figure>
+                    </StaggerItem>
                   );
                 })}
-              </div>
+              </Stagger>
             </Card>
             {rows.length > 0 && (
               <Card title="Semua foto">
                 <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                   {[...rows].reverse().map((p) => (
                     <li key={p.id}>
-                      <PhotoImage photo={p} className="aspect-[3/4] w-full rounded-xl bg-sunken" />
+                      <PhotoImage photo={p} className="aspect-[3/4] w-full rounded-2xl bg-sunken" />
                       <div className="flex items-center justify-between">
                         <span className="text-[13px] leading-tight">
                           {POSES[p.pose]}
@@ -498,16 +541,18 @@ function PhotoTab() {
 
 export default function ProgressPage() {
   const [params, setParams] = useSearchParams();
+  const { weights, profile } = useJourney();
   const raw = params.get("tab");
   const tab: Tab = raw === "size" || raw === "photo" ? raw : "weight";
   return (
     <div>
       <PageHeader
         title="Progress"
+        subtitle={`${weights.length} kali ditimbang sejak ${formatFull(profile.start_date)}`}
         action={
           <Link
             to="/report"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-card px-3.5 text-sm font-semibold"
+            className="press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-2xl border bg-card px-3.5 text-sm font-semibold shadow-e1"
           >
             <FileText className="size-4" aria-hidden /> Laporan
           </Link>
@@ -522,7 +567,7 @@ export default function ProgressPage() {
           { value: "size", label: "Ukuran" },
           { value: "photo", label: "Foto" },
         ]}
-        className="mb-4"
+        className="relative z-10 mb-4 border border-line/60 bg-glass! shadow-e1! backdrop-blur-lg lg:mx-7"
       />
       {tab === "weight" ? <WeightTab /> : tab === "size" ? <SizeTab /> : <PhotoTab />}
     </div>

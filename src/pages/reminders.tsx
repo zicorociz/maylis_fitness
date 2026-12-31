@@ -2,10 +2,11 @@ import { CalendarPlus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { DayArc } from "@/components/art/day-arc";
 import { Button, Card, cx, Loaded, PageHeader } from "@/components/ui";
 import { notify, remindersOn, setRemindersOn } from "@/hooks/use-reminder-loop";
 import { must, useReminders, useWrite } from "@/lib/api";
-import { WEEKDAYS, WEEKDAYS_SHORT } from "@/lib/dates";
+import { weekday, WEEKDAYS, WEEKDAYS_SHORT } from "@/lib/dates";
 import { useJourney } from "@/lib/journey";
 import { PROGRAM_DAYS } from "@/lib/program";
 import { buildCalendar, REMINDERS, type ReminderRow } from "@/lib/reminders";
@@ -31,13 +32,13 @@ function Switch({
     >
       <span
         className={cx(
-          "flex h-7 w-12 items-center rounded-full p-0.5 transition",
+          "flex h-7 w-12 items-center rounded-full p-0.5 shadow-[inset_0_1px_3px_rgb(0_0_0/0.18)] transition-colors duration-300",
           checked ? "bg-brand" : "bg-muted/45",
         )}
       >
         <span
           className={cx(
-            "size-6 rounded-full bg-white shadow transition",
+            "size-6 rounded-full bg-white shadow transition-transform duration-300 ease-(--ease-land)",
             checked && "translate-x-5",
           )}
         />
@@ -54,6 +55,19 @@ export default function RemindersPage() {
   const save = useWrite(async (r: ReminderRow) => must(supabase.from("reminders").upsert(r)), {
     touches: ["reminders"],
   });
+
+  const [now] = useState(() => new Date().getHours() * 60 + new Date().getMinutes());
+  const items = (reminders.data ?? [])
+    .filter((r) => r.enabled && r.days.includes(weekday(j.today)))
+    .flatMap((r) =>
+      r.times.map((t) => ({
+        time: t.slice(0, 5),
+        label: REMINDERS.find((x) => x.kind === r.kind)!.label,
+      })),
+    )
+    .sort((a, b) => a.time.localeCompare(b.time));
+  const clock = `${String(Math.floor(now / 60)).padStart(2, "0")}:${String(now % 60).padStart(2, "0")}`;
+  const next = items.find((i) => i.time > clock);
 
   async function toggleDevice(next: boolean) {
     setRemindersOn(next);
@@ -80,8 +94,18 @@ export default function RemindersPage() {
 
   return (
     <div>
-      <PageHeader title="Pengingat" back={() => void navigate("/profile")} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <PageHeader
+        title="Pengingat"
+        subtitle={next ? `Berikutnya: ${next.label.toLowerCase()} pukul ${next.time}` : undefined}
+        tone="langit"
+        back={() => void navigate("/profile")}
+      />
+      <DayArc
+        now={now}
+        items={items}
+        className="relative z-10 mx-auto mb-5 max-w-xl rounded-[32px] shadow-e2"
+      />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
         <Card>
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -137,7 +161,7 @@ export default function RemindersPage() {
                             {r.times.map((t, i) => (
                               <span
                                 key={`${i}-${t}`}
-                                className="flex items-center rounded-xl border"
+                                className="flex items-center rounded-2xl border"
                               >
                                 <input
                                   type="time"
@@ -212,7 +236,7 @@ export default function RemindersPage() {
                                     })
                                   }
                                   className={cx(
-                                    "min-h-11 rounded-lg text-[13px] font-semibold",
+                                    "press min-h-11 rounded-xl text-[13px] font-semibold",
                                     active
                                       ? "bg-brand-soft text-brand-ink"
                                       : "bg-sunken text-muted",

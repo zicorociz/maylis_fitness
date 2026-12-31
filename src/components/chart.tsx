@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { Fragment, useId, useState } from "react";
 import {
+  Area,
   Bar,
   CartesianGrid,
   ComposedChart,
@@ -43,8 +44,9 @@ export default function Chart({
   empty: string;
 }) {
   const [table, setTable] = useState(false);
+  const id = useId();
   const hasData = rows.some((r) => series.some((s) => typeof r[s.key] === "number"));
-  if (!hasData) return <Empty title="Belum ada data" body={empty} />;
+  if (!hasData) return <Empty art="chart" title="Belum ada data" body={empty} />;
   const values = rows.flatMap((r) =>
     series.map((s) => r[s.key]).filter((v) => typeof v === "number"),
   );
@@ -113,6 +115,14 @@ export default function Chart({
               margin={{ top: 18, right: 10, bottom: 0, left: 0 }}
               accessibilityLayer
             >
+              <defs>
+                {series.map((s) => (
+                  <linearGradient key={s.key} id={`${id}${s.key}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={s.color} stopOpacity={type === "bar" ? 1 : 0.32} />
+                    <stop offset="1" stopColor={s.color} stopOpacity={type === "bar" ? 0.62 : 0} />
+                  </linearGradient>
+                ))}
+              </defs>
               <CartesianGrid vertical={false} stroke="var(--line)" />
               <XAxis
                 dataKey="date"
@@ -158,21 +168,23 @@ export default function Chart({
                 isAnimationActive={false}
                 content={({ active, payload, label }) =>
                   active && payload?.length ? (
-                    <div className="rounded-xl border bg-card px-3 py-2 text-sm shadow-lg">
+                    <div className="rounded-2xl border bg-card px-3.5 py-2.5 text-sm shadow-e2">
                       <p className="mb-1 text-xs text-muted">{labelOf(String(label))}</p>
-                      {payload.map((p) => (
-                        <p key={String(p.dataKey)} className="flex items-center gap-2">
-                          <span
-                            className="h-0.5 w-3 rounded-full"
-                            style={{ background: String(p.color) }}
-                            aria-hidden
-                          />
-                          <strong>
-                            {format(Number(p.value))} {unit}
-                          </strong>
-                          {series.length > 1 && <span className="text-muted">{p.name}</span>}
-                        </p>
-                      ))}
+                      {payload
+                        .filter((p) => p.type !== "none")
+                        .map((p) => (
+                          <p key={String(p.dataKey)} className="flex items-center gap-2">
+                            <span
+                              className="h-0.5 w-3 rounded-full"
+                              style={{ background: String(p.color) }}
+                              aria-hidden
+                            />
+                            <strong>
+                              {format(Number(p.value))} {unit}
+                            </strong>
+                            {series.length > 1 && <span className="text-muted">{p.name}</span>}
+                          </p>
+                        ))}
                     </div>
                   ) : null
                 }
@@ -183,28 +195,45 @@ export default function Chart({
                     key={s.key}
                     dataKey={s.key}
                     name={s.label}
-                    fill={s.color}
+                    fill={`url(#${id}${s.key})`}
                     maxBarSize={24}
-                    radius={[4, 4, 0, 0]}
-                    isAnimationActive={false}
+                    radius={[8, 8, 0, 0]}
+                    isAnimationActive="auto"
+                    animationDuration={900}
                   />
                 ) : (
-                  <Line
-                    key={s.key}
-                    dataKey={s.key}
-                    name={s.label}
-                    stroke={s.color}
-                    strokeWidth={2}
-                    type="linear"
-                    connectNulls
-                    dot={
-                      values.length <= 16
-                        ? { r: 4, fill: s.color, stroke: "var(--card)", strokeWidth: 2 }
-                        : false
-                    }
-                    activeDot={{ r: 5, stroke: "var(--card)", strokeWidth: 2 }}
-                    isAnimationActive={false}
-                  />
+                  <Fragment key={s.key}>
+                    {series.length === 1 && (
+                      <Area
+                        dataKey={s.key}
+                        type="monotone"
+                        stroke="none"
+                        fill={`url(#${id}${s.key})`}
+                        connectNulls
+                        tooltipType="none"
+                        activeDot={false}
+                        isAnimationActive="auto"
+                        animationDuration={1100}
+                      />
+                    )}
+                    <Line
+                      dataKey={s.key}
+                      name={s.label}
+                      stroke={s.color}
+                      strokeWidth={3}
+                      strokeLinecap="round"
+                      type="monotone"
+                      connectNulls
+                      dot={
+                        values.length <= 16
+                          ? { r: 4, fill: s.color, stroke: "var(--card)", strokeWidth: 2 }
+                          : false
+                      }
+                      activeDot={{ r: 6, stroke: "var(--card)", strokeWidth: 3 }}
+                      isAnimationActive="auto"
+                      animationDuration={1100}
+                    />
+                  </Fragment>
                 ),
               )}
             </ComposedChart>

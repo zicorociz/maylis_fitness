@@ -1,6 +1,8 @@
-import { Copy, GlassWater, Pencil, Plus, Trash2, UtensilsCrossed } from "lucide-react";
+import { Copy, Pencil, Plus, Trash2, UtensilsCrossed } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
+import { FoodIcon } from "@/components/art/food-icon";
+import { Plate, WaterGlass } from "@/components/art/plate";
 import { MealSheet, MEALS, type MealTarget } from "@/components/meal-sheet";
 import {
   Button,
@@ -14,8 +16,18 @@ import {
   Sheet,
   Stepper,
 } from "@/components/ui";
+import { CountUp, Stagger, StaggerItem } from "@/components/motion";
 import { useDateParam } from "@/hooks/use-date-param";
-import { must, useAddWater, useMeals, useWater, useWrite, type Meal, type Water } from "@/lib/api";
+import {
+  must,
+  useAddWater,
+  useFoods,
+  useMeals,
+  useWater,
+  useWrite,
+  type Meal,
+  type Water,
+} from "@/lib/api";
 import { addDays, type ISODate } from "@/lib/dates";
 import { dec, liters, num, parseNumber, rupiah, sum } from "@/lib/format";
 import type { MealType } from "@/lib/habits";
@@ -41,8 +53,8 @@ function Macro({
   return (
     <div>
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-extrabold tracking-tight">
-        {num(value)}{" "}
+      <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">
+        <CountUp value={value} format={num} />{" "}
         <span className="text-sm font-semibold tracking-normal text-muted">{unit}</span>
       </p>
       <Progress value={value / min} label={label} color={color} className="my-2" />
@@ -86,12 +98,7 @@ function WaterCard({ date }: { date: ISODate }) {
   );
   return (
     <Card
-      title={
-        <span className="flex items-center gap-2">
-          <GlassWater className="size-5" style={{ color: "var(--c-water)" }} aria-hidden /> Air
-          minum
-        </span>
-      }
+      title="Air minum"
       action={
         <span className="text-sm">
           <strong>{liters(total)}</strong>{" "}
@@ -99,22 +106,36 @@ function WaterCard({ date }: { date: ISODate }) {
         </span>
       }
     >
-      <Progress value={total / profile.water_target_ml} label="Air minum" color="var(--c-water)" />
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        {[250, 500].map((ml) => (
-          <Button
-            key={ml}
-            size="sm"
-            variant="outline"
-            disabled={add.isPending}
-            onClick={() => add.mutate({ date, amount: ml })}
-          >
-            + {ml} ml
-          </Button>
-        ))}
-        <Button size="sm" variant="outline" onClick={() => setCustom(true)}>
-          Lainnya
-        </Button>
+      <div className="flex items-center gap-4">
+        <WaterGlass ratio={total / profile.water_target_ml} className="h-32 w-24 shrink-0" />
+        <div className="min-w-0 flex-1">
+          <Progress
+            value={total / profile.water_target_ml}
+            label="Air minum"
+            color="var(--c-water)"
+          />
+          <div className="mt-4 grid grid-cols-2 gap-2 max-[359px]:grid-cols-1">
+            {[250, 500].map((ml) => (
+              <Button
+                key={ml}
+                size="sm"
+                variant="outline"
+                disabled={add.isPending}
+                onClick={() => add.mutate({ date, amount: ml })}
+              >
+                + {ml} ml
+              </Button>
+            ))}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="min-[360px]:col-span-2"
+              onClick={() => setCustom(true)}
+            >
+              Lainnya
+            </Button>
+          </div>
+        </div>
       </div>
       {logs.data && logs.data.length > 0 && (
         <details className="mt-2">
@@ -186,12 +207,60 @@ function WaterCard({ date }: { date: ISODate }) {
   );
 }
 
+/** Posisi matahari untuk tiap waktu makan. */
+const SUN: Record<MealType, { y: number; from: string; to: string; ball: string }> = {
+  breakfast: { y: 25, from: "#ffe3b3", to: "#cfe9ea", ball: "#ffb845" },
+  lunch: { y: 12, from: "#bfe6f2", to: "#eaf7ee", ball: "#ffcf4d" },
+  snack: { y: 19, from: "#ffd9a0", to: "#ffeecb", ball: "#ff9d57" },
+  dinner: { y: 14, from: "#14304a", to: "#28504f", ball: "#f3ecd2" },
+};
+const MealBadge = ({ type }: { type: MealType }) => {
+  const s = SUN[type];
+  return (
+    <svg viewBox="0 0 40 40" className="size-10 overflow-hidden rounded-2xl" aria-hidden>
+      <linearGradient id={`m-${type}`} x2="0" y2="1">
+        <stop stopColor={s.from} />
+        <stop offset="1" stopColor={s.to} />
+      </linearGradient>
+      <path d="M0 0H40V40H0Z" fill={`url(#m-${type})`} />
+      <circle cx="20" cy={s.y} r="7.5" fill={s.ball} />
+      {type === "dinner" && <circle cx="23.5" cy="11.5" r="6.4" fill="#183848" />}
+      <path d="M0 28C10 22 22 33 40 25V40H0Z" fill="#2f8f68" />
+      <path d="M0 34C12 28 26 38 40 32V40H0Z" fill="#0b6e4f" />
+    </svg>
+  );
+};
+
+/** Piring di kepala halaman ikut berubah begitu catatan makan tersimpan. */
+function HeroPlate({ date }: { date: ISODate }) {
+  const { profile, dayOf } = useJourney();
+  const meals = useMeals(date);
+  const day = dayOf(date);
+  const has = (type: MealType) =>
+    meals.data ? meals.data.some((m) => m.meal_type === type) : day.meals[type];
+  const kcal = meals.data ? sum(meals.data.map((m) => m.kcal)) : day.kcal;
+  return (
+    <Plate
+      meals={{
+        breakfast: has("breakfast"),
+        lunch: has("lunch"),
+        snack: has("snack"),
+        dinner: has("dinner"),
+      }}
+      ratio={kcal / profile.kcal_min}
+      className="-mr-4 w-54 sm:mr-0 sm:w-80"
+    />
+  );
+}
+
 export function NutritionPage() {
   const { today, profile: p } = useJourney();
   const [date, setDate] = useDateParam(today);
   const meals = useMeals(date);
   const yesterday = useMeals(addDays(date, -1));
   const [target, setTarget] = useState<MealTarget | null>(null);
+  const foods = useFoods();
+  const categoryOf = (m: Meal) => foods.data?.find((f) => f.id === m.food_id)?.category;
   const copy = useWrite(
     async (type: MealType) =>
       must(
@@ -218,10 +287,12 @@ export function NutritionPage() {
     <div>
       <PageHeader
         title="Nutrition"
+        tone="padi"
+        art={<HeroPlate date={date} />}
         action={
           <Link
             to="/nutrition/foods"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-card px-3.5 text-sm font-semibold"
+            className="press inline-flex min-h-11 items-center gap-2 rounded-2xl border bg-card px-3.5 text-sm font-semibold shadow-e1"
           >
             <UtensilsCrossed className="size-4" aria-hidden /> Database
           </Link>
@@ -232,9 +303,9 @@ export function NutritionPage() {
         {(list) => {
           const cost = sum(list.map((m) => m.cost_idr ?? 0));
           return (
-            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
               <div className="space-y-4 lg:order-2">
-                <Card>
+                <Card tone="high">
                   <div className="grid grid-cols-2 gap-5">
                     <Macro
                       label="Kalori"
@@ -267,81 +338,92 @@ export function NutritionPage() {
                 </Card>
                 <WaterCard date={date} />
               </div>
-              <div className="space-y-4">
+              <Stagger className="space-y-4">
                 {MEALS.map(({ type, label }) => {
                   const items = list.filter((m) => m.meal_type === type);
                   const before = yesterday.data?.filter((m) => m.meal_type === type) ?? [];
                   return (
-                    <Card
-                      key={type}
-                      title={label}
-                      action={
-                        <div className="flex items-center gap-1">
-                          {items.length > 0 && (
-                            <span className="text-sm text-muted">
-                              {num(sum(items.map((m) => m.kcal)))} kkal
-                            </span>
-                          )}
-                          <IconButton
-                            label={`Tambah ${label.toLowerCase()}`}
-                            className="bg-brand-soft text-brand-ink"
-                            onClick={() => setTarget({ mealType: type })}
-                          >
-                            <Plus className="size-5" />
-                          </IconButton>
-                        </div>
-                      }
-                    >
-                      {items.length ? (
-                        <ul className="divide-y">
-                          {items.map((m: Meal) => (
-                            <li key={m.id}>
-                              <button
-                                type="button"
-                                onClick={() => setTarget({ mealType: type, entry: m })}
-                                className="flex w-full items-center justify-between gap-3 py-3 text-left"
-                                aria-label={`Edit ${m.food_name}`}
-                              >
-                                <span className="min-w-0">
-                                  <span className="block font-semibold">{m.food_name}</span>
-                                  <span className="block text-sm text-muted">
-                                    {dec(m.quantity)} × {m.serving_label}
-                                  </span>
-                                </span>
-                                <span className="shrink-0 text-right text-sm tabular-nums">
-                                  <span className="block font-semibold">{num(m.kcal)} kkal</span>
-                                  <span className="block text-muted">
-                                    {dec(m.protein_g)} g protein
-                                  </span>
-                                </span>
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 text-sm text-muted">
-                          Belum ada catatan.
-                          {before.length > 0 && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              busy={copy.isPending && copy.variables === type}
-                              disabled={copy.isPending}
-                              onClick={() => copy.mutate(type)}
+                    <StaggerItem key={type}>
+                      <Card
+                        title={
+                          <span className="flex items-center gap-3">
+                            <MealBadge type={type} />
+                            {label}
+                          </span>
+                        }
+                        action={
+                          <div className="flex items-center gap-1">
+                            {items.length > 0 && (
+                              <span className="text-sm text-muted">
+                                {num(sum(items.map((m) => m.kcal)))} kkal
+                              </span>
+                            )}
+                            <IconButton
+                              label={`Tambah ${label.toLowerCase()}`}
+                              className="bg-brand-soft text-brand-ink hover:bg-brand! hover:text-on-brand!"
+                              onClick={() => setTarget({ mealType: type })}
                             >
-                              <Copy className="size-4" aria-hidden /> Salin hari sebelumnya
-                            </Button>
-                          )}
-                        </div>
-                      )}
-                    </Card>
+                              <Plus className="size-5" />
+                            </IconButton>
+                          </div>
+                        }
+                      >
+                        {items.length ? (
+                          <ul className="divide-y">
+                            {items.map((m: Meal) => (
+                              <li key={m.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => setTarget({ mealType: type, entry: m })}
+                                  className="group flex w-full items-center gap-3 py-2.5 text-left"
+                                  aria-label={`Edit ${m.food_name}`}
+                                >
+                                  <FoodIcon
+                                    name={m.food_name}
+                                    category={categoryOf(m)}
+                                    className="size-11 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                                  />
+                                  <span className="min-w-0 flex-1">
+                                    <span className="block font-semibold">{m.food_name}</span>
+                                    <span className="block text-sm text-muted">
+                                      {dec(m.quantity)} × {m.serving_label}
+                                    </span>
+                                  </span>
+                                  <span className="shrink-0 text-right text-sm tabular-nums">
+                                    <span className="block font-semibold">{num(m.kcal)} kkal</span>
+                                    <span className="block text-muted">
+                                      {dec(m.protein_g)} g protein
+                                    </span>
+                                  </span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <div className="flex min-h-11 flex-wrap items-center justify-between gap-2 text-sm text-muted">
+                            Belum ada catatan.
+                            {before.length > 0 && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                busy={copy.isPending && copy.variables === type}
+                                disabled={copy.isPending}
+                                onClick={() => copy.mutate(type)}
+                              >
+                                <Copy className="size-4" aria-hidden /> Salin hari sebelumnya
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </Card>
+                    </StaggerItem>
                   );
                 })}
                 <p className="text-[13px] text-muted">
                   Kalori dan protein adalah perkiraan. Porsi dan cara memasak bisa mengubah
                   angkanya.
                 </p>
-              </div>
+              </Stagger>
             </div>
           );
         }}

@@ -288,14 +288,47 @@ function Rows({ items }: { items: [string, string][] }) {
 }
 
 const LINKS = [
-  { to: "/program", label: "Program 90 hari", icon: CalendarRange },
-  { to: "/habits", label: "Riwayat kebiasaan", icon: ListChecks },
-  { to: "/reminders", label: "Pengingat", icon: Bell },
-  { to: "/nutrition/foods", label: "Database makanan", icon: UtensilsCrossed },
+  { to: "/program", label: "Program 90 hari", icon: CalendarRange, bg: "#ffe7a6", ink: "#6b4800" },
+  { to: "/habits", label: "Riwayat kebiasaan", icon: ListChecks, bg: "#c9ecd8", ink: "#0b5c42" },
+  { to: "/reminders", label: "Pengingat", icon: Bell, bg: "#cfe4fb", ink: "#1c4f96" },
+  {
+    to: "/nutrition/foods",
+    label: "Database makanan",
+    icon: UtensilsCrossed,
+    bg: "#fbd9c4",
+    ink: "#8f3d12",
+  },
 ];
 
+/** Inisial di dalam cincin 90 hari. */
+const Avatar = ({ name, day }: { name: string; day: number }) => (
+  <svg viewBox="0 0 160 160" className="w-36 overflow-visible sm:w-48" aria-hidden>
+    <circle cx="80" cy="84" r="62" fill="#06231a" opacity=".16" />
+    <circle cx="80" cy="78" r="66" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="9" />
+    <circle
+      cx="80"
+      cy="78"
+      r="66"
+      fill="none"
+      stroke="#e8b13a"
+      strokeWidth="9"
+      strokeLinecap="round"
+      pathLength={100}
+      strokeDasharray={`${Math.min(100, Math.max(1, (day / 90) * 100))} 100`}
+      transform="rotate(-90 80 78)"
+      className="ring-draw"
+    />
+    <circle cx="80" cy="78" r="54" fill="var(--brand)" />
+    <path d="M27 92C48 78 74 98 100 86 116 79 126 80 133 84A54 54 0 0 1 27 92Z" fill="#1c9368" />
+    <path d="M31 106C52 94 84 112 129 98A54 54 0 0 1 31 106Z" fill="#07523a" />
+    <text x="80" y="95" textAnchor="middle" fontSize="50" fontWeight="800" fill="#fff">
+      {name.trim().charAt(0).toUpperCase()}
+    </text>
+  </svg>
+);
+
 export default function ProfilePage() {
-  const { profile: p, latestWeight } = useJourney();
+  const { profile: p, latestWeight, day } = useJourney();
   const { session } = useAuth();
   const [sheet, setSheet] = useState<"body" | "target" | "password" | "logout" | null>(null);
   const [theme, setTheme] = useState<ThemeChoice>(getTheme);
@@ -321,8 +354,12 @@ export default function ProfilePage() {
 
   return (
     <div>
-      <PageHeader title="Profile" subtitle={session?.user.email} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <PageHeader
+        title="Profile"
+        subtitle={session?.user.email}
+        art={<Avatar name={p.display_name} day={day} />}
+      />
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
         <Card
           title="Tubuh dan target"
           action={
@@ -370,10 +407,18 @@ export default function ProfilePage() {
           <ul className="divide-y">
             {LINKS.map((l) => (
               <li key={l.to}>
-                <Link to={l.to} className="flex min-h-13 items-center gap-3 font-semibold">
-                  <l.icon className="size-5 text-muted" aria-hidden />
+                <Link to={l.to} className="group flex min-h-16 items-center gap-3.5 font-semibold">
+                  <span
+                    className="grid size-11 place-items-center rounded-2xl transition-transform duration-300 group-hover:scale-108 group-hover:-rotate-6"
+                    style={{ background: l.bg, color: l.ink }}
+                  >
+                    <l.icon className="size-5" aria-hidden />
+                  </span>
                   <span className="flex-1">{l.label}</span>
-                  <ChevronRight className="size-4 text-muted" aria-hidden />
+                  <ChevronRight
+                    className="size-4 text-muted transition-transform duration-300 group-hover:translate-x-1"
+                    aria-hidden
+                  />
                 </Link>
               </li>
             ))}

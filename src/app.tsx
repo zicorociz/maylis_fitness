@@ -28,6 +28,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
     if (!this.state.failed) return this.props.children;
     return (
       <Empty
+        art="rain"
         title="Halaman gagal dimuat"
         body="Catatan yang sudah tersimpan tetap aman di database. Muat ulang untuk melanjutkan."
         action={<Button onClick={() => location.reload()}>Muat ulang</Button>}

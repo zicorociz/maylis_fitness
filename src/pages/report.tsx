@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { Figure, hasFigure } from "@/components/art/figure";
+import { WeekStalks } from "@/components/art/growth";
 import { Card, Loaded, PageHeader, Select } from "@/components/ui";
 import { useSets } from "@/lib/api";
-import { addDays, formatShort, weekday } from "@/lib/dates";
+import { addDays, formatShort, weekday, WEEKDAYS_SHORT } from "@/lib/dates";
 import { dec, kg, num, signed } from "@/lib/format";
 import { useJourney } from "@/lib/journey";
 import { weeklyReport, weeksSince } from "@/lib/report";
@@ -11,7 +13,7 @@ function Stat({ label, value, detail }: { label: string; value: string; detail?:
   return (
     <div>
       <dt className="text-[13px] text-muted">{label}</dt>
-      <dd className="mt-0.5 text-xl font-extrabold tracking-tight">{value}</dd>
+      <dd className="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums">{value}</dd>
       {detail && <dd className="text-[13px] text-muted">{detail}</dd>}
     </div>
   );
@@ -27,20 +29,30 @@ export default function ReportPage() {
   const [week, setWeek] = useState(initial);
   return (
     <div>
-      <PageHeader title="Laporan mingguan" back={() => void navigate("/progress")} />
-      <Select
-        label="Minggu"
-        value={week}
-        onChange={(e) => setWeek(e.target.value)}
-        className="mb-4 sm:max-w-sm"
-      >
-        {weeks.map((w, i) => (
-          <option key={w} value={w}>
-            Minggu ke-{weeks.length - i} · {formatShort(w)} – {formatShort(addDays(w, 6))}
-            {i === 0 ? " (berjalan)" : ""}
-          </option>
-        ))}
-      </Select>
+      <PageHeader title="Laporan mingguan" tone="padi" back={() => void navigate("/progress")} />
+      <Card tone="high" className="relative z-10 mb-4 grid items-end gap-5 md:grid-cols-2 lg:mx-7">
+        <Select
+          label="Minggu"
+          value={week}
+          onChange={(e) => setWeek(e.target.value)}
+          className="self-start"
+        >
+          {weeks.map((w, i) => (
+            <option key={w} value={w}>
+              Minggu ke-{weeks.length - i} · {formatShort(w)} – {formatShort(addDays(w, 6))}
+              {i === 0 ? " (berjalan)" : ""}
+            </option>
+          ))}
+        </Select>
+        <WeekStalks
+          key={week}
+          days={WEEKDAYS_SHORT.map((label, i) => {
+            const date = addDays(week, i);
+            const outside = date > j.today || date < j.profile.start_date;
+            return { label, ratio: outside ? null : j.ratioOf(date), today: date === j.today };
+          })}
+        />
+      </Card>
       <Loaded query={sets}>
         {(logs) => {
           const r = weeklyReport({
@@ -55,7 +67,7 @@ export default function ReportPage() {
             targets: j.profile,
           });
           return (
-            <div className="grid items-start gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
               <Card title="Ringkasan" className="lg:row-span-2">
                 {r.running && (
                   <p className="mb-4 text-sm text-muted">
@@ -102,7 +114,11 @@ export default function ReportPage() {
                   />
                 </dl>
               </Card>
-              <Card title="Evaluasi">
+              <Card
+                title="Evaluasi"
+                delay={0.08}
+                className="bg-linear-to-br from-card to-padi-soft/70"
+              >
                 <ul className="space-y-2">
                   {r.highlights.map((t) => (
                     <li key={t}>{t}</li>
@@ -115,12 +131,17 @@ export default function ReportPage() {
                   ))}
                 </ol>
               </Card>
-              <Card title="Perkembangan repetisi">
+              <Card title="Perkembangan repetisi" delay={0.14}>
                 {r.reps.length ? (
                   <ul className="divide-y">
                     {r.reps.map((x) => (
-                      <li key={x.slug} className="flex justify-between gap-3 py-2.5 text-sm">
-                        <span className="font-semibold">{x.name}</span>
+                      <li key={x.slug} className="flex items-center gap-3 py-2.5 text-sm">
+                        {hasFigure(x.slug) && (
+                          <span className="h-10 w-14 shrink-0 rounded-xl bg-brand-soft/70 p-1">
+                            <Figure frozen slug={x.slug} className="h-full w-full" />
+                          </span>
+                        )}
+                        <span className="flex-1 font-semibold">{x.name}</span>
                         <span className="text-right tabular-nums">
                           {x.now} {x.unit}
                           <span className="block text-muted">

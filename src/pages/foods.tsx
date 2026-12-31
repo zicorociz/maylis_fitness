@@ -1,6 +1,7 @@
 import { Pencil, Plus, Star } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { FoodIcon } from "@/components/art/food-icon";
 import { CATEGORIES, FoodForm } from "@/components/food-form";
 import {
   Button,
@@ -33,6 +34,7 @@ export default function FoodsPage() {
     <div>
       <PageHeader
         title="Database makanan"
+        tone="padi"
         subtitle="Nilai perkiraan per porsi. Ubah sesuai kemasan dan cara memasak Anda."
         back={() => void navigate("/nutrition")}
         action={
@@ -41,7 +43,7 @@ export default function FoodsPage() {
           </Button>
         }
       />
-      <div className="mb-4 grid grid-cols-[1fr_auto] gap-3">
+      <Card tone="high" className="relative z-10 mb-4 grid grid-cols-[1fr_auto] gap-3 lg:mx-7">
         <Field
           label="Cari"
           type="search"
@@ -57,7 +59,7 @@ export default function FoodsPage() {
             </option>
           ))}
         </Select>
-      </div>
+      </Card>
       <Card>
         <Loaded query={foods}>
           {(all) => {
@@ -69,14 +71,20 @@ export default function FoodsPage() {
             if (!list.length)
               return (
                 <Empty
+                  art="search"
                   title="Tidak ada yang cocok"
                   body="Ubah pencarian atau tambahkan makanan baru."
                 />
               );
             return (
-              <ul className="divide-y">
+              <ul className="gap-x-8 divide-y md:grid md:grid-cols-2 md:divide-y-0">
                 {list.map((f) => (
-                  <li key={f.id} className="flex items-center gap-1 py-1">
+                  <li key={f.id} className="group flex items-center gap-1 py-1">
+                    <FoodIcon
+                      name={f.name}
+                      category={f.category}
+                      className="mr-2 size-12 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                    />
                     <div className="min-w-0 flex-1 py-2">
                       <p className="font-semibold">{f.name}</p>
                       <p className="text-sm text-muted">
@@ -91,7 +99,9 @@ export default function FoodsPage() {
                       onClick={() => favorite.mutate(f)}
                     >
                       <Star
-                        className={f.is_favorite ? "size-5 fill-current text-warn" : "size-5"}
+                        className={
+                          f.is_favorite ? "check-pop size-5 fill-current text-padi" : "size-5"
+                        }
                       />
                     </IconButton>
                     <IconButton label={`Edit ${f.name}`} onClick={() => setEditing(f)}>

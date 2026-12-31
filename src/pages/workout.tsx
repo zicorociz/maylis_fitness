@@ -1,6 +1,8 @@
 import { ChevronRight, Settings2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useNavigate, Link } from "react-router";
+import { Figure } from "@/components/art/figure";
+import { TodayMoves } from "@/components/art/today-moves";
 import { Chart } from "@/components/lazy-chart";
 import {
   Button,
@@ -37,7 +39,7 @@ import { num } from "@/lib/format";
 import { useJourney } from "@/lib/journey";
 import type { PlanCode, ScheduleRow, Slot } from "@/lib/program";
 import { supabase } from "@/lib/supabase";
-import { exerciseHistory, readyForMoreSets, targetText, unit } from "@/lib/workout";
+import { exerciseHistory, readyForMoreSets, unit } from "@/lib/workout";
 
 const STATUS: Record<Session["status"], string> = {
   completed: "Selesai",
@@ -219,6 +221,23 @@ function SettingsSheet({ open, onClose }: { open: boolean; onClose: () => void }
   );
 }
 
+const SLOT_FIGURE: Record<PlanCode | "REST", string> = {
+  A: "squat",
+  B: "bird-dog",
+  WALK: "walk",
+  MOBILITY: "cat-cow",
+  REST: "rest",
+};
+
+function HeroMove() {
+  const j = useJourney();
+  // Peraga di kartu menampilkan latihan hari ini, jadi kepala halaman memakai gerakan lain.
+  const walking = j.planOf(j.today).slot === "walk";
+  return (
+    <Figure slug={walking ? "squat" : "walk"} className="hero-figure -mr-6 w-52 sm:mr-0 sm:w-64" />
+  );
+}
+
 export default function WorkoutPage() {
   const j = useJourney();
   const navigate = useNavigate();
@@ -262,6 +281,8 @@ export default function WorkoutPage() {
     <div>
       <PageHeader
         title="Workout"
+        tone="hutan"
+        art={<HeroMove />}
         subtitle={`${j.profile.sets_per_exercise} set per gerakan, istirahat ${j.profile.rest_seconds} detik`}
         action={
           <Button size="sm" variant="outline" onClick={() => setSettings(true)}>
@@ -283,9 +304,9 @@ export default function WorkoutPage() {
           });
           return (
             <div className="space-y-4">
-              <Card>
-                <p className="text-sm text-muted">Hari ini</p>
-                <h2 className="text-2xl font-extrabold tracking-tight">{plan.label}</h2>
+              <Card tone="high" className="relative z-10">
+                <p className="text-sm font-semibold text-muted">Hari ini</p>
+                <h2 className="text-3xl font-extrabold tracking-tight">{plan.label}</h2>
                 {plan.slot === "rest" ? (
                   <p className="mt-1 text-muted">Otot tumbuh saat istirahat. Nikmati harinya.</p>
                 ) : plan.slot === "walk" ? (
@@ -293,14 +314,7 @@ export default function WorkoutPage() {
                     Langkah santai yang masih nyaman untuk mengobrol.
                   </p>
                 ) : (
-                  <ul className="mt-3 divide-y">
-                    {todayPlan?.exercises.map((e) => (
-                      <li key={e.id} className="flex justify-between gap-3 py-2 text-sm">
-                        <span className="font-semibold">{e.name}</span>
-                        <span className="text-right text-muted">{targetText(e)}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <TodayMoves exercises={todayPlan?.exercises ?? []} />
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   {plan.code && (
@@ -335,8 +349,8 @@ export default function WorkoutPage() {
               </Card>
 
               {upgrade && (
-                <section className="rounded-2xl bg-brand-soft p-4 text-brand-ink">
-                  <h2 className="font-bold">Siap naik ke 3 set?</h2>
+                <section className="rounded-[28px] bg-linear-to-br from-padi-soft to-brand-soft p-5 text-brand-ink">
+                  <h2 className="text-lg font-extrabold tracking-tight">Siap naik ke 3 set?</h2>
                   <p className="mt-1 text-sm">
                     Dua sesi terakhir memenuhi target tanpa set yang terasa berat. Naikkan jika
                     teknik Anda juga tetap baik.
@@ -354,7 +368,7 @@ export default function WorkoutPage() {
               )}
 
               <Card title="Minggu ini">
-                <ul className="divide-y">
+                <ul className="grid gap-1.5 md:grid-cols-7 md:gap-2">
                   {week.map((d, i) => {
                     const p = j.planOf(d);
                     const s = j.dayOf(d).sessions;
@@ -369,16 +383,27 @@ export default function WorkoutPage() {
                       <li
                         key={d}
                         className={cx(
-                          "flex min-h-11 items-center gap-3 text-sm",
-                          d === j.today && "font-bold",
+                          "relative flex min-h-14 items-center gap-3 rounded-2xl pr-3 text-sm md:flex-col md:items-start md:gap-0 md:p-3",
+                          d === j.today ? "stage font-bold" : "md:bg-sunken/60",
                         )}
                       >
-                        <span className="w-9 text-muted">{WEEKDAYS_SHORT[i]}</span>
-                        <span className="flex-1">{p.label}</span>
+                        <Figure
+                          frozen
+                          slug={SLOT_FIGURE[p.code ?? "REST"]}
+                          className={cx(
+                            "h-12 w-16 shrink-0 md:order-2 md:my-1 md:h-16 md:w-full",
+                            d > j.today && "opacity-55",
+                          )}
+                        />
+                        <span className="w-8 text-muted md:order-1 md:w-auto">
+                          {WEEKDAYS_SHORT[i]}
+                        </span>
+                        <span className="flex-1 leading-tight md:order-3">{p.label}</span>
                         <span
-                          className={
-                            status === "Selesai" ? "font-semibold text-brand-ink" : "text-muted"
-                          }
+                          className={cx(
+                            "md:order-4 md:mt-1 md:min-h-5",
+                            status === "Selesai" ? "font-semibold text-brand-ink" : "text-muted",
+                          )}
                         >
                           {status || (d === j.today ? "Hari ini" : "")}
                         </span>
@@ -423,7 +448,7 @@ export default function WorkoutPage() {
                 </Loaded>
               </Card>
 
-              <Card title="Riwayat latihan">
+              <Card tone="plain" title="Riwayat latihan">
                 <Loaded query={sessions}>
                   {(all) =>
                     all.length ? (
@@ -433,8 +458,15 @@ export default function WorkoutPage() {
                             <li key={s.id}>
                               <Link
                                 to={`/workout/${s.id}`}
-                                className="flex min-h-14 items-center gap-3 py-2"
+                                className="press group flex min-h-16 items-center gap-3 rounded-2xl py-2 hover:bg-card/80"
                               >
+                                <span className="grid h-12 w-16 shrink-0 place-items-center rounded-2xl bg-brand-soft/70 p-1">
+                                  <Figure
+                                    frozen
+                                    slug={SLOT_FIGURE[s.plan_code]}
+                                    className="h-full"
+                                  />
+                                </span>
                                 <span className="min-w-0 flex-1">
                                   <span className="block font-semibold">{s.plan_name}</span>
                                   <span className="block text-sm text-muted">
@@ -465,6 +497,7 @@ export default function WorkoutPage() {
                       </>
                     ) : (
                       <Empty
+                        art="mat"
                         title="Belum ada latihan"
                         body="Sesi pertama Anda akan muncul di sini."
                       />

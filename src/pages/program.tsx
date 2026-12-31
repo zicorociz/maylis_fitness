@@ -1,4 +1,6 @@
 import { Link, useNavigate } from "react-router";
+import { PhaseStrip } from "@/components/art/phase-strip";
+import { TerraceScene } from "@/components/art/terrace-scene";
 import { Card, cx, PageHeader, Progress } from "@/components/ui";
 import { milestoneRecord } from "@/lib/body";
 import { dateRange, formatShort, minDate } from "@/lib/dates";
@@ -19,9 +21,15 @@ export default function ProgramPage() {
             ? "Selesai. Pencatatan tetap bisa dilanjutkan."
             : `Hari ${j.day}, tersisa ${PROGRAM_DAYS - j.day} hari`
         }
+        tone="langit"
         back={() => void navigate("/")}
       />
-      <Progress value={j.day / PROGRAM_DAYS} label="Hari program" className="mb-5 h-3" />
+      <TerraceScene
+        day={j.day}
+        from={1}
+        className="relative z-10 mb-5 h-64 rounded-[32px] shadow-e2 sm:h-80 lg:mx-7"
+      />
+      <Progress value={j.day / PROGRAM_DAYS} label="Hari program" className="mb-5 h-3 lg:mx-7" />
       <div className="space-y-4">
         {PHASES.map((p) => {
           const from = dateOfDay(start, p.from);
@@ -64,10 +72,22 @@ export default function ProgramPage() {
               ]
             : [];
           return (
-            <Card key={p.id} className={cx(current && "border-brand-ink")}>
+            <Card
+              key={p.id}
+              tone={current ? "high" : "raised"}
+              className={cx("overflow-hidden", current && "ring-2 ring-brand")}
+            >
+              <PhaseStrip
+                phase={p.id}
+                className={cx(
+                  "mb-4 h-32 sm:h-40",
+                  current ? "-mx-5 -mt-5 sm:-mx-6 sm:-mt-6" : "-mx-4 -mt-4 sm:-mx-5 sm:-mt-5",
+                  !started && "opacity-60 saturate-50",
+                )}
+              />
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-extrabold">
+                  <h2 className="text-xl font-extrabold tracking-tight">
                     Fase {p.id}: {p.name}
                   </h2>
                   <p className="text-sm text-muted">

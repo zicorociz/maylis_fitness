@@ -54,10 +54,14 @@ export function JourneyMap() {
                     aria-pressed={n === day}
                     aria-label={`Hari ${n}, ${formatLong(d)}${future ? ", belum tiba" : `, ${pct}% kebiasaan`}`}
                     onClick={() => setSelected(n)}
-                    style={future ? undefined : { background: heat(j.ratioOf(d)) }}
+                    style={
+                      future
+                        ? undefined
+                        : { background: heat(j.ratioOf(d)), animationDelay: `${n * 9}ms` }
+                    }
                     className={cx(
-                      "aspect-square rounded-md disabled:cursor-default",
-                      future && "border",
+                      "press aspect-square rounded-lg disabled:cursor-default",
+                      future ? "border border-dashed" : "check-pop [animation-fill-mode:backwards]",
                       n === day && "ring-2 ring-ink ring-offset-2 ring-offset-card",
                     )}
                   />

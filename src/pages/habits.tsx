@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { WeekStalks } from "@/components/art/growth";
 import { HabitList } from "@/components/habit-list";
 import { heat, HeatLegend } from "@/components/journey-map";
 import { Card, cx, DateNav, IconButton, PageHeader, Progress } from "@/components/ui";
@@ -33,6 +34,11 @@ export default function HabitsPage() {
     dateRange(start, j.today).map((d) => ({ date: d, ratio: j.ratioOf(d) })),
     j.today,
   );
+  const lastWeek = dateRange(addDays(j.today, -6), j.today).map((d) => ({
+    label: WEEKDAYS_SHORT[weekday(d) - 1],
+    ratio: d < start ? null : j.ratioOf(d),
+    today: d === j.today,
+  }));
   const change = (d: string) => {
     const next = maxDate(d, start);
     setDate(next);
@@ -42,10 +48,11 @@ export default function HabitsPage() {
     <div>
       <PageHeader
         title="Kebiasaan"
+        art={<WeekStalks days={lastWeek} className="hero-stalks w-48 sm:w-80" />}
         subtitle={`Streak ${s.current} hari, terbaik ${s.best} hari`}
         back={() => void navigate("/")}
       />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-2">
         <div>
           <DateNav date={date} today={j.today} onChange={change} />
           <Card
@@ -103,7 +110,7 @@ export default function HabitsPage() {
                       background: off ? undefined : heat(ratio),
                     }}
                     className={cx(
-                      "aspect-square rounded-lg text-sm font-semibold disabled:cursor-default disabled:text-muted/60",
+                      "press aspect-square rounded-xl text-sm font-semibold disabled:cursor-default disabled:text-muted/60",
                       !off && (ratio >= 0.65 ? "text-white dark:text-[#06130e]" : "text-ink"),
                       d === date && "ring-2 ring-ink ring-offset-2 ring-offset-card",
                     )}

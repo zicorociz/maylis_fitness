@@ -2,6 +2,8 @@ import { Check, HeartPulse, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { z } from "zod";
+import { EmptyArt } from "@/components/art/empty-art";
+import { Figure, hasFigure } from "@/components/art/figure";
 import { RestTimer } from "@/components/rest-timer";
 import {
   Button,
@@ -101,9 +103,9 @@ function SetRow({
         disabled={busy || (dirty && !valid)}
         onClick={() => (dirty ? onSave(parsed!) : onRemove())}
         className={cx(
-          "grid size-11 shrink-0 place-items-center rounded-xl border-2 transition disabled:opacity-50",
+          "press grid size-11 shrink-0 place-items-center rounded-2xl border-2 disabled:opacity-50",
           log && !dirty
-            ? "border-brand bg-brand text-on-brand"
+            ? "check-pop border-brand bg-brand text-on-brand shadow-brand"
             : "text-muted hover:border-brand-ink hover:text-brand-ink",
         )}
       >
@@ -203,12 +205,28 @@ function ExerciseCard({
 
   return (
     <Card>
+      {hasFigure(exercise.slug) && (
+        <div
+          className="stage -mx-1 -mt-1 mb-4 rounded-[20px] px-4 pt-3 pb-1 transition-colors duration-700"
+          data-done={complete || undefined}
+        >
+          <Figure
+            slug={exercise.slug}
+            label={`Peraga ${exercise.name}`}
+            className="mx-auto h-36 w-full"
+          />
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-bold">{exercise.name}</h2>
+          <h2 className="text-lg font-extrabold tracking-tight">{exercise.name}</h2>
           <p className="text-sm text-muted">{targetText(exercise)}</p>
         </div>
-        {complete && <span className="shrink-0 text-sm font-semibold text-brand-ink">Lengkap</span>}
+        {complete && (
+          <span className="check-pop shrink-0 rounded-full bg-padi-soft px-3 py-1 text-sm font-bold text-padi-ink">
+            Lengkap
+          </span>
+        )}
       </div>
       {exercise.cue && <p className="mt-2 text-sm text-muted">{exercise.cue}</p>}
       <ul className="mt-2">
@@ -326,35 +344,54 @@ function SessionView({ session }: { session: Session }) {
     <div>
       <PageHeader
         title={session.plan_name}
+        tone="hutan"
         subtitle={formatLong(session.session_date)}
         back={() => void navigate("/workout")}
         action={
-          <IconButton label="Hapus sesi" onClick={() => setSheet("delete")}>
+          <IconButton
+            label="Hapus sesi"
+            className="hero-ink hover:bg-white/20!"
+            onClick={() => setSheet("delete")}
+          >
             <Trash2 className="size-5" />
           </IconButton>
         }
       />
       {session.status !== "in_progress" && (
-        <div className="mb-4 rounded-2xl bg-brand-soft p-4 text-brand-ink">
-          <p className="font-bold">
-            {session.status === "completed" ? "Latihan selesai" : "Istirahat dulu hari ini"}
-          </p>
-          <p className="mt-0.5 text-sm">
-            {session.status === "completed"
-              ? [
-                  session.duration_min && `${session.duration_min} menit`,
-                  session.difficulty && `terasa ${EFFORT[session.difficulty - 1].toLowerCase()}`,
-                ]
-                  .filter(Boolean)
-                  .join(", ") || "Tercatat."
-              : "Mendengarkan tubuh adalah bagian dari latihan. Hari ini tidak mengurangi konsistensi. Jika nyeri menetap, periksakan ke dokter."}
-          </p>
-          {session.note && <p className="mt-2 text-sm">“{session.note}”</p>}
+        <div className="relative z-10 mb-4 flex items-center gap-4 rounded-[28px] border border-line/50 bg-card p-5 shadow-e2">
+          <div className="grid h-24 w-28 shrink-0 place-items-center [&_.empty-art_svg]:h-19">
+            {session.status === "completed" ? (
+              <EmptyArt kind="star" />
+            ) : (
+              <Figure slug="rest" className="w-full" />
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xl font-extrabold tracking-tight">
+              {session.status === "completed" ? "Latihan selesai" : "Istirahat dulu hari ini"}
+            </p>
+            <p className="mt-0.5 text-sm">
+              {session.status === "completed"
+                ? [
+                    session.duration_min && `${session.duration_min} menit`,
+                    session.difficulty && `terasa ${EFFORT[session.difficulty - 1].toLowerCase()}`,
+                  ]
+                    .filter(Boolean)
+                    .join(", ") || "Tercatat."
+                : "Mendengarkan tubuh adalah bagian dari latihan. Hari ini tidak mengurangi konsistensi. Jika nyeri menetap, periksakan ke dokter."}
+            </p>
+            {session.note && <p className="mt-2 text-sm">“{session.note}”</p>}
+          </div>
         </div>
       )}
       {isWalk ? (
-        <Card>
-          <h2 className="font-bold">Jalan kaki {session.duration_min ?? 20} menit</h2>
+        <Card tone="high" className="relative z-10">
+          <div className="stage mb-4 rounded-3xl p-4">
+            <Figure slug="walk" label="Peraga jalan kaki" className="mx-auto h-44 w-full" />
+          </div>
+          <h2 className="text-xl font-extrabold tracking-tight">
+            Jalan kaki {session.duration_min ?? 20} menit
+          </h2>
           <p className="mt-1 text-muted">
             Jalan dengan kecepatan yang masih nyaman untuk mengobrol. Setelah selesai, simpan durasi
             sebenarnya.
@@ -369,7 +406,7 @@ function SessionView({ session }: { session: Session }) {
                 const planned: LoggedExercise[] =
                   allPlans.find((p) => p.code === session.plan_code)?.exercises ?? [];
                 return (
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <div className="relative z-10 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
                     {planned.map((e) => (
                       <ExerciseCard
                         key={e.slug}
@@ -421,7 +458,7 @@ function SessionView({ session }: { session: Session }) {
                   aria-pressed={effort === i + 1}
                   onClick={() => setEffort(i + 1)}
                   className={cx(
-                    "flex min-h-16 flex-col items-center justify-center rounded-xl border px-1 text-center text-[11px] leading-tight",
+                    "press flex min-h-16 flex-col items-center justify-center rounded-2xl border px-1 text-center text-[11px] leading-tight",
                     effort === i + 1
                       ? "border-brand bg-brand-soft font-semibold text-brand-ink"
                       : "text-muted",
@@ -504,6 +541,7 @@ export default function SessionPage() {
           <SessionView key={session.id} session={session} />
         ) : (
           <Empty
+            art="mat"
             title="Sesi tidak ditemukan"
             body="Mungkin sudah dihapus. Buka Workout untuk melihat riwayat."
           />

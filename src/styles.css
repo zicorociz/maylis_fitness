@@ -3,6 +3,7 @@
 
 :root {
   color-scheme: light;
+  --ease-land: cubic-bezier(0.22, 1, 0.36, 1);
   --bg: #f3f5f4;
   --card: #ffffff;
   --sunken: #edf1ef;
@@ -10,6 +11,7 @@
   --muted: #56655f;
   --line: #dfe6e3;
   --brand: #0b6e4f;
+  --brand-lit: #1fae80;
   --brand-ink: #0b6e4f;
   --brand-soft: #dcefe6;
   --on-brand: #ffffff;
@@ -34,6 +36,16 @@
   --h-2: #7fc4a6;
   --h-3: #27805e;
   --h-4: #07523a;
+  /* Padi matang: aksen kedua, dipakai hemat untuk capaian. */
+  --padi: #e8b13a;
+  --padi-ink: #7a5200;
+  --padi-soft: #fbf0d3;
+  --glass: rgb(255 255 255 / 0.78);
+  --e-1: 0 1px 2px rgb(7 48 34 / 0.05), 0 6px 18px -8px rgb(7 48 34 / 0.12);
+  --e-2: 0 2px 4px rgb(7 48 34 / 0.05), 0 18px 40px -16px rgb(7 48 34 / 0.24);
+  --e-brand: 0 1px 0 rgb(255 255 255 / 0.22) inset, 0 10px 20px -10px rgb(11 110 79 / 0.75);
+  --aura-1: #cfeadb;
+  --aura-2: #fbeccb;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -44,6 +56,7 @@
   --muted: #9aaaa3;
   --line: #26332e;
   --brand: #167a59;
+  --brand-lit: #2bb387;
   --brand-ink: #58cfa4;
   --brand-soft: #17332a;
   --on-brand: #ffffff;
@@ -65,6 +78,15 @@
   --h-2: #1f6f54;
   --h-3: #2b9c75;
   --h-4: #58cfa4;
+  --padi: #e3b04a;
+  --padi-ink: #f2cd80;
+  --padi-soft: #332a14;
+  --glass: rgb(20 28 25 / 0.8);
+  --e-1: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 8px 20px -10px rgb(0 0 0 / 0.6);
+  --e-2: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 22px 44px -18px rgb(0 0 0 / 0.8);
+  --e-brand: 0 1px 0 rgb(255 255 255 / 0.14) inset, 0 10px 22px -12px rgb(0 0 0 / 0.9);
+  --aura-1: #11352a;
+  --aura-2: #2a2413;
 }
 
 @theme inline {
@@ -83,6 +105,13 @@
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
+  --color-padi: var(--padi);
+  --color-padi-ink: var(--padi-ink);
+  --color-padi-soft: var(--padi-soft);
+  --color-glass: var(--glass);
+  --shadow-e1: var(--e-1);
+  --shadow-e2: var(--e-2);
+  --shadow-brand: var(--e-brand);
 }
 
 @layer base {
@@ -93,6 +122,10 @@
     background: var(--bg);
     color: var(--ink);
     -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    /* Elemen yang difokus tidak berhenti di balik menu bawah. */
+    scroll-padding-block: 1rem 7rem;
   }
   html:has(dialog[open]) {
     overflow: hidden;
@@ -132,20 +165,1005 @@
   }
 }
 
+/* ── Komponen dasar ─────────────────────────────────────────────────────── */
+.press {
+  transition:
+    transform 0.2s var(--ease-land),
+    filter 0.2s,
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    box-shadow 0.25s;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 0.08s;
+}
+.press svg {
+  transition: transform 0.3s var(--ease-land);
+}
+@media (hover: hover) {
+  .press:hover:not(:disabled) svg {
+    transform: scale(1.12);
+  }
+  .lift {
+    transition:
+      transform 0.35s var(--ease-land),
+      box-shadow 0.35s;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--e-2);
+  }
+}
+.progress-fill {
+  transition: width 0.9s var(--ease-land);
+  animation: fill 1s var(--ease-land);
+}
+.shimmer {
+  background: linear-gradient(100deg, var(--sunken) 38%, var(--card) 50%, var(--sunken) 62%);
+  background-size: 220% 100%;
+  animation: shimmer 1.5s linear infinite;
+}
+.nudge {
+  animation: nudge 0.4s ease-out;
+}
+.nav-marker {
+  transform: translateY(calc(var(--at) * 3.25rem));
+  transition: transform 0.5s var(--ease-land);
+}
+.tab-marker {
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 0.5s var(--ease-land);
+}
+.stalk {
+  animation: plant 5.2s ease-in-out infinite alternate;
+}
+
+/* ── Kepala halaman ─────────────────────────────────────────────────────── */
+.page-hero {
+  --hero-a: #d9f1df;
+  --hero-b: #a9dcc3;
+  --hero-1: #74bf9c;
+  --hero-2: #2f8f68;
+  --hero-ink: #0c2b20;
+  --hero-muted: #2d5445;
+  background: linear-gradient(120deg, var(--hero-a), var(--hero-b), var(--hero-a));
+  background-size: 220% 100%;
+  animation: hero-shift 18s ease-in-out infinite alternate;
+}
+.page-hero[data-tone="padi"] {
+  --hero-a: #fff0c4;
+  --hero-b: #fbd98b;
+  --hero-1: #eebb52;
+  --hero-2: #7ba14f;
+  --hero-ink: #3a2703;
+  --hero-muted: #674b12;
+}
+.page-hero[data-tone="hutan"] {
+  --hero-a: #0c6347;
+  --hero-b: #07422f;
+  --hero-1: #0f7753;
+  --hero-2: #1c9368;
+  --hero-ink: #ffffff;
+  --hero-muted: #c5e6d8;
+}
+.page-hero[data-tone="langit"] {
+  --hero-a: #d9eef6;
+  --hero-b: #b3daea;
+  --hero-1: #8cc3c4;
+  --hero-2: #4a9c86;
+  --hero-ink: #0c2a35;
+  --hero-muted: #2d505c;
+}
+[data-theme="dark"] .page-hero {
+  --hero-a: #12382c;
+  --hero-b: #0c241d;
+  --hero-1: #17493a;
+  --hero-2: #0f3428;
+  --hero-ink: #eef7f3;
+  --hero-muted: #a9c6ba;
+}
+[data-theme="dark"] .page-hero[data-tone="padi"] {
+  --hero-a: #3b2f12;
+  --hero-b: #241d0e;
+  --hero-1: #54421a;
+  --hero-2: #2b3a1e;
+  --hero-muted: #d6c49a;
+}
+[data-theme="dark"] .page-hero[data-tone="langit"] {
+  --hero-a: #15323f;
+  --hero-b: #0d212b;
+  --hero-1: #1b4450;
+  --hero-2: #12382f;
+  --hero-muted: #a9c3cb;
+}
+/* Isi halaman selalu menumpang di atas kepala halaman. */
+.page-hero ~ :not(dialog, [role="timer"]) {
+  position: relative;
+  z-index: 1;
+}
+.hero-ink {
+  color: var(--hero-ink) !important;
+}
+.hero-muted {
+  color: var(--hero-muted);
+}
+.hero-band-1 {
+  fill: var(--hero-1);
+  opacity: 0.6;
+}
+.hero-band-2 {
+  fill: var(--hero-2);
+}
+.body-map {
+  --shirt: #efe7d2 !important;
+  --shirt-near: #f8f3e4 !important;
+}
+.terrace-base {
+  background: color-mix(in oklab, var(--t-top-a), var(--t-top-b) 96%);
+}
+
+.scene-text {
+  color: var(--scene-ink);
+}
+.scene-text-soft {
+  color: var(--scene-muted);
+}
+.tile-water {
+  background: var(--c-water);
+  opacity: 0.24;
+  transition: height 1.2s var(--ease-land);
+}
+.tile-wave {
+  fill: var(--c-water);
+  animation: wave 4.4s linear infinite;
+}
+.harvest {
+  background: linear-gradient(110deg, #ffe7a6, #f3c456, #ffdf94);
+  background-size: 220% 100%;
+  animation: hero-shift 14s ease-in-out infinite alternate;
+}
+.stalk-row {
+  transform-origin: 50% 100%;
+  animation: row 4.6s ease-in-out infinite alternate;
+}
+
+.stage {
+  background:
+    radial-gradient(70% 60% at 50% 30%, color-mix(in oklab, #fff 70%, transparent), transparent),
+    linear-gradient(
+      180deg,
+      var(--brand-soft),
+      color-mix(in oklab, var(--brand-soft), var(--padi) 13%)
+    );
+}
+[data-theme="dark"] .stage {
+  background: linear-gradient(180deg, #1a3b30, #15271f);
+}
+.stage[data-done] {
+  background: linear-gradient(180deg, #ffeeb9, #f6cf69);
+}
+[data-theme="dark"] .stage[data-done] {
+  background: linear-gradient(180deg, #4a3b14, #2b2410);
+}
+
+.growth-card {
+  background: linear-gradient(180deg, var(--card) 30%, var(--brand-soft));
+}
+.figure.hero-figure {
+  --shirt: #f4f1e6;
+  --shirt-near: #ffffff;
+  --shirt-far: #cfd6c8;
+  --shorts: #e8b13a;
+  --shorts-far: #bf8a22;
+  filter: drop-shadow(0 10px 12px rgb(3 30 20 / 0.35));
+}
+.hero-figure .prop-panel,
+.hero-figure .prop-line {
+  opacity: 0.4;
+}
+.hero-stalks span {
+  display: none;
+}
+.ring-draw {
+  animation: ring-draw 1.4s var(--ease-land);
+}
+
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+@keyframes row {
+  from {
+    transform: skewX(-3deg);
+  }
+  to {
+    transform: skewX(4deg);
+  }
+}
+@keyframes fill {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}
+@keyframes nudge {
+  25% {
+    transform: translateX(-5px);
+  }
+  55% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes hero-shift {
+  from {
+    background-position: 0% 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
+/* ── Pemandangan ─────────────────────────────────────────────────────────── */
+.scene {
+  --sky-1: #bfe3ea;
+  --sky-2: #fdf0d2;
+  --sky-3: #ffd6a1;
+  --sky-4: #d6efe2;
+  --orb: #ffd56b;
+  --orb-glow: rgb(255 213 107 / 0.55);
+  --t-far: #a9cfc4;
+  --t-near: #7fb8a2;
+  --t-top-a: #5fae83;
+  --t-top-b: #1f7d58;
+  --t-wall-a: #2f7a5a;
+  --t-wall-b: #07452f;
+  --t-edge: rgb(255 255 255 / 0.4);
+  --t-wood: #6b4a2e;
+  --t-thatch: #b98a4a;
+  --t-palm: #2b7355;
+  --t-leaf-0: #0f7a55;
+  --t-leaf-1: #0a5f45;
+  --t-leaf-2: #074732;
+  --rice-0: #b7dc8f;
+  --rice-1: #a5d86a;
+  --rice-2: #f0bd45;
+  --stone: rgb(255 255 255 / 0.3);
+  --stone-on: #fff6dc;
+  --cloud: rgb(255 255 255 / 0.85);
+  --scene-ink: #10291f;
+  --scene-muted: #35544a;
+}
+.scene[data-sky="siang"] {
+  --sky-1: #9fd6ea;
+  --sky-2: #e6f6ee;
+  --sky-3: #fff1cc;
+  --sky-4: #bfe6ef;
+}
+.scene[data-sky="sore"] {
+  --sky-1: #f6c79a;
+  --sky-2: #ffe3b0;
+  --sky-3: #f3a07a;
+  --sky-4: #ffd9a0;
+  --orb: #ff9d57;
+  --orb-glow: rgb(255 157 87 / 0.6);
+  --t-far: #cfa892;
+  --t-near: #8fa587;
+  --t-top-a: #7fae6d;
+  --t-top-b: #2f7a52;
+  --cloud: rgb(255 244 230 / 0.8);
+}
+.scene[data-sky="malam"],
+[data-theme="dark"] .scene {
+  --sky-1: #0c1f33;
+  --sky-2: #1d3f4d;
+  --sky-3: #14304a;
+  --sky-4: #28504f;
+  --orb: #f3ecd2;
+  --orb-glow: rgb(243 236 210 / 0.22);
+  --t-far: #24505a;
+  --t-near: #1b463f;
+  --t-top-a: #2f7a5c;
+  --t-top-b: #0f4a36;
+  --t-wall-a: #1b513e;
+  --t-wall-b: #062a1e;
+  --t-edge: rgb(190 235 215 / 0.2);
+  --t-wood: #4d3826;
+  --t-thatch: #8a6a3c;
+  --t-palm: #123f32;
+  --t-leaf-0: #0c4a37;
+  --t-leaf-1: #083a2a;
+  --t-leaf-2: #052a1f;
+  --rice-0: #6fa56a;
+  --rice-1: #69ab55;
+  --rice-2: #d3a23e;
+  --stone: rgb(255 255 255 / 0.18);
+  --stone-on: #f1e3b6;
+  --cloud: rgb(170 200 215 / 0.2);
+  --scene-ink: #f2f8f5;
+  --scene-muted: #bfd3cb;
+}
+.sky-a {
+  background: linear-gradient(170deg, var(--sky-1), var(--sky-2) 58%, var(--sky-4));
+}
+.sky-b {
+  background: linear-gradient(200deg, var(--sky-4), var(--sky-3) 62%, var(--sky-2));
+  opacity: 0.4;
+  animation: sky-shift 16s ease-in-out infinite alternate;
+}
+.stars {
+  opacity: 0;
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 30%, #fff, transparent),
+    radial-gradient(1.6px 1.6px at 28% 62%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 41% 18%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 57% 44%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 69% 12%, #fff, transparent),
+    radial-gradient(1.8px 1.8px at 83% 38%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 93% 70%, #fff, transparent);
+}
+.scene[data-sky="malam"] .stars,
+[data-theme="dark"] .scene .stars {
+  animation: twinkle 5s ease-in-out infinite alternate;
+}
+.orb {
+  top: 12%;
+  right: 24%;
+  width: clamp(44px, 8%, 76px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fff8e0, var(--orb) 62%);
+  box-shadow:
+    0 0 0 14px color-mix(in oklab, var(--orb-glow) 34%, transparent),
+    0 0 60px 26px var(--orb-glow);
+  animation: float 9s ease-in-out infinite alternate;
+}
+.cloud {
+  fill: var(--cloud);
+  animation: drift 42s ease-in-out infinite alternate;
+}
+.peak-far {
+  fill: var(--t-far);
+}
+.peak-shade {
+  fill: #0b5a48;
+  opacity: 0.1;
+}
+.peak-near {
+  fill: var(--t-near);
+}
+.mist {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0.62), transparent);
+  animation: mist 18s ease-in-out infinite alternate;
+}
+.scene[data-sky="malam"] .mist,
+[data-theme="dark"] .scene .mist {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(160 205 200 / 0.22), transparent);
+}
+.terrace-top {
+  fill: color-mix(in oklab, var(--t-top-a), var(--t-top-b) calc(var(--k) / var(--rows) * 115%));
+}
+.terrace-wall {
+  fill: color-mix(in oklab, var(--t-wall-a), var(--t-wall-b) calc(var(--k) / var(--rows) * 120%));
+}
+.terrace-edge {
+  fill: none;
+  stroke: var(--t-edge);
+  stroke-width: 1.4;
+}
+.palm {
+  fill: var(--t-palm);
+  stroke: var(--t-palm);
+}
+.rice {
+  fill: none;
+  stroke: var(--rice-0);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  transition:
+    transform 0.7s var(--ease-land),
+    stroke 0.7s;
+}
+.rice[data-stage="1"] {
+  stroke: var(--rice-1);
+}
+.rice[data-stage="2"] {
+  stroke: color-mix(in oklab, var(--rice-2) 82%, var(--rice-1));
+}
+.grain {
+  stroke: var(--rice-2);
+  stroke-width: 3.4;
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+.rice[data-stage="2"] .grain {
+  opacity: 1;
+}
+.stone {
+  fill: var(--stone);
+  transition: fill 0.4s;
+}
+.stone[data-passed] {
+  fill: var(--stone-on);
+}
+.flag path {
+  fill: #fff;
+}
+.flag text {
+  fill: #35544a;
+}
+.flag[data-reached] .flag-cloth path {
+  fill: var(--padi);
+}
+.flag[data-reached] text {
+  fill: #3f2a00;
+}
+.flag-cloth {
+  transform-origin: 0 -23px;
+  animation: wave-cloth 2.8s ease-in-out infinite alternate;
+}
+.here {
+  fill: none;
+  stroke: #fff6dc;
+  stroke-width: 2;
+  transform: scaleY(0.36);
+  animation: here 2.6s ease-out infinite;
+}
+.walker .leg,
+.walker .arm {
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+.walker .arm {
+  stroke-width: 3.2;
+}
+.walker .leg {
+  transform-origin: 0 -13px;
+}
+.walker .arm {
+  transform-origin: 0 -24px;
+}
+.walker .leg-near {
+  transform: rotate(7deg);
+}
+.walker .leg-far {
+  transform: rotate(-7deg);
+}
+.walker-body {
+  animation: breathe 3.2s ease-in-out infinite alternate;
+}
+.walking .walker-body {
+  animation: bob 0.28s ease-in-out infinite alternate;
+}
+.walking .leg-near,
+.walking .arm-far {
+  animation: stride 0.56s ease-in-out infinite alternate;
+}
+.walking .leg-far,
+.walking .arm-near {
+  animation: stride 0.56s ease-in-out infinite alternate-reverse;
+}
+.birds {
+  animation: fly 26s linear infinite;
+}
+.wing {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: flap 0.7s ease-in-out infinite alternate;
+}
+.scene[data-sky="malam"] .birds,
+[data-theme="dark"] .scene .birds {
+  display: none;
+}
+.cloud-shadow {
+  background: radial-gradient(50% 50% at 50% 50%, rgb(3 40 27 / 0.34), transparent);
+  animation: shadow-pass 24s linear infinite;
+}
+.blade {
+  transform-origin: 48px 170px;
+  animation: sway 5.4s ease-in-out infinite alternate;
+}
+
+@keyframes sky-shift {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+@keyframes twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@keyframes float {
+  from {
+    transform: translateY(-7px);
+  }
+  to {
+    transform: translateY(9px);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-46px);
+  }
+  to {
+    transform: translateX(64px);
+  }
+}
+@keyframes mist {
+  from {
+    transform: translateX(-9%);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateX(9%);
+    opacity: 1;
+  }
+}
+@keyframes wave-cloth {
+  from {
+    transform: skewY(-5deg) scaleX(0.96);
+  }
+  to {
+    transform: skewY(6deg) scaleX(1.03);
+  }
+}
+@keyframes here {
+  from {
+    transform: scale(0.7, 0.25);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(2.1, 0.75);
+    opacity: 0;
+  }
+}
+@keyframes breathe {
+  from {
+    transform: scaleY(0.985);
+  }
+  to {
+    transform: scaleY(1.02);
+  }
+}
+@keyframes bob {
+  to {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes stride {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(26deg);
+  }
+}
+@keyframes fly {
+  0% {
+    transform: translate(-90px, 34px);
+  }
+  50% {
+    transform: translate(min(640px, 58vw), -6px);
+  }
+  78%,
+  100% {
+    transform: translate(1400px, -46px);
+  }
+}
+@keyframes flap {
+  from {
+    transform: scaleY(1.2);
+  }
+  to {
+    transform: scaleY(-0.55);
+  }
+}
+@keyframes shadow-pass {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-3.5deg);
+  }
+  to {
+    transform: rotate(4.5deg);
+  }
+}
+
+/* ── Peraga gerakan ─────────────────────────────────────────────────────── */
+.figure {
+  --skin: #b97a56;
+  --skin-far: #99613f;
+  --shirt: #17936a;
+  --shirt-near: #1ba677;
+  --shirt-far: #0c6448;
+  --shorts: #22384a;
+  --shorts-far: #182936;
+}
+.figure .skin {
+  stroke: var(--skin);
+}
+.figure .skin-far {
+  stroke: var(--skin-far);
+}
+.figure .shirt {
+  stroke: var(--shirt);
+}
+.figure .shirt-near {
+  stroke: var(--shirt-near);
+}
+.figure .shirt-far {
+  stroke: var(--shirt-far);
+}
+.figure .shorts {
+  stroke: var(--shorts);
+}
+.figure .shorts-far {
+  stroke: var(--shorts-far);
+}
+.figure .shoe {
+  stroke: #e8b13a;
+}
+.figure .shoe-far {
+  stroke: #b98420;
+}
+.figure .face {
+  fill: var(--skin);
+}
+.figure .hair {
+  fill: #2a1c18;
+}
+.figure .hair-light {
+  fill: #4a332b;
+}
+.figure .mat {
+  fill: #e8b13a;
+}
+.figure .prop {
+  fill: #a9783f;
+}
+.figure .prop-dark {
+  stroke: #7d552a;
+}
+.figure .prop-line {
+  stroke: color-mix(in oklab, var(--brand-ink) 28%, var(--card));
+}
+.figure .prop-panel {
+  fill: color-mix(in oklab, var(--brand-ink) 12%, transparent);
+}
+.figure-shadow {
+  fill: #06231a;
+  opacity: 0.12;
+}
+
+/* ── Makanan dan air ────────────────────────────────────────────────────── */
+.food-icon {
+  background: linear-gradient(150deg, color-mix(in oklab, var(--tint), #fff 45%), var(--tint));
+}
+[data-theme="dark"] .food-icon {
+  background: color-mix(in oklab, var(--tint) 20%, var(--sunken));
+}
+.steam {
+  animation: steam 3.4s ease-in-out infinite;
+}
+.leaf-under {
+  transform-origin: 170px 130px;
+  animation: leaf 8s ease-in-out infinite alternate;
+}
+.rim {
+  transition: stroke-dasharray 1.1s var(--ease-land);
+}
+.portion .ghost {
+  fill: none;
+  stroke: #b4c4bd;
+  stroke-width: 2.4;
+  stroke-dasharray: 5 6;
+  transition: opacity 0.3s;
+}
+.portion .food {
+  opacity: 0;
+  transform: translateY(-46px) scale(0.6);
+  transform-origin: inherit;
+  transition:
+    transform 0.7s cubic-bezier(0.34, 1.5, 0.5, 1),
+    opacity 0.25s;
+}
+.portion[data-on] .ghost {
+  opacity: 0;
+}
+.portion[data-on] .food {
+  opacity: 1;
+  transform: none;
+}
+.water {
+  transition: transform 1.3s var(--ease-land);
+}
+.wave {
+  animation: wave 3.6s linear infinite;
+}
+.wave-back {
+  animation-duration: 5.2s;
+  animation-direction: reverse;
+}
+.bubble {
+  fill: #fff;
+  opacity: 0;
+  animation: bubble 4.6s ease-in infinite;
+}
+
+/* ── Tumbuh dan ukuran ──────────────────────────────────────────────────── */
+.growth .tick path {
+  stroke: var(--muted);
+  stroke-opacity: 0.45;
+  stroke-width: 1.6;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.growth .tick circle {
+  fill: var(--card);
+  stroke: var(--muted);
+  stroke-width: 2.4;
+}
+.growth .tick text {
+  fill: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.growth .tick[data-reached] circle {
+  fill: var(--brand);
+  stroke: var(--brand);
+}
+.growth .tick[data-reached] text {
+  fill: var(--ink);
+}
+.plant-sway {
+  transform-origin: 124px 262px;
+  animation: plant 5.6s ease-in-out infinite alternate;
+}
+.tape {
+  animation: tape-in 0.6s var(--ease-land);
+}
+.tape-marks {
+  animation: tape 2.4s linear infinite;
+}
+
+/* ── Lengkung hari ──────────────────────────────────────────────────────── */
+.day-arc {
+  --arc-sky: #dff0ee;
+  --arc: #5c8a7b;
+  --t-1: #7fbf9d;
+  --t-2: #2a8460;
+  background: linear-gradient(180deg, #cfe9ee, #fdf0d2);
+}
+.day-arc[data-night],
+[data-theme="dark"] .day-arc {
+  --arc-sky: #14304a;
+  --arc: #7fa4a6;
+  --t-1: #1b4b41;
+  --t-2: #0d3a2c;
+  background: linear-gradient(180deg, #0c1f33, #1d4450);
+}
+.arc-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.5s cubic-bezier(0.34, 1.6, 0.5, 1) backwards;
+}
+.glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 3.4s ease-in-out infinite alternate;
+}
+
+/* ── Keadaan kosong dan hiasan ──────────────────────────────────────────── */
+.float-a {
+  animation: float-sm 4.2s ease-in-out infinite alternate;
+}
+.float-b {
+  animation: float-sm 5.3s ease-in-out -2s infinite alternate-reverse;
+}
+.sprout {
+  animation: sprout 3.6s ease-in-out infinite alternate;
+}
+.drop {
+  animation: drop 1.4s ease-in infinite;
+}
+.aura {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aura i {
+  position: absolute;
+  width: 70vmax;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--aura-1), transparent);
+  animation: aura 26s ease-in-out infinite alternate;
+}
+.aura i:first-child {
+  top: -34vmax;
+  right: -22vmax;
+}
+.aura i:last-child {
+  bottom: -42vmax;
+  left: -20vmax;
+  background: radial-gradient(closest-side, var(--aura-2), transparent);
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+.check-pop {
+  animation: pop 0.42s cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  45% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+@keyframes leaf {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.8deg);
+  }
+}
+@keyframes wave {
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes bubble {
+  15% {
+    opacity: 0.75;
+  }
+  90% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+@keyframes plant {
+  from {
+    transform: rotate(-1.8deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+@keyframes tape-in {
+  from {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes tape {
+  to {
+    stroke-dashoffset: -25.6;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes glow {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1.35);
+  }
+}
+@keyframes float-sm {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(5px);
+  }
+}
+@keyframes sprout {
+  from {
+    transform: scaleY(0.86) rotate(-2deg);
+  }
+  to {
+    transform: scaleY(1.04) rotate(2.5deg);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-4px, 10px);
+    opacity: 0;
+  }
+}
+@keyframes aura {
+  from {
+    transform: translate(-4%, -3%) scale(1);
+  }
+  to {
+    transform: translate(6%, 7%) scale(1.14);
+  }
+}
+
+/* Di luar layar: jeda. */
+[data-idle],
+[data-idle] * {
+  animation-play-state: paused !important;
+}
+
 @keyframes sheet-in {
   from {
-    transform: translateY(24px);
+    transform: translateY(40px) scale(0.985);
+    opacity: 0;
+  }
+}
+@keyframes backdrop-in {
+  from {
     opacity: 0;
   }
 }
 dialog[open] {
-  animation: sheet-in 0.18s ease-out;
+  animation: sheet-in 0.36s var(--ease-land);
 }
+dialog[open]::backdrop {
+  animation: backdrop-in 0.24s ease-out;
+}
+/* Kurangi gerakan: semua gerak berulang berhenti di posisi diam, perubahan status langsung terjadi. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
 }
